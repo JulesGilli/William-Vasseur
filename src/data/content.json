@@ -1,33 +1,6 @@
 {
   "projects": [
     {
-      "id": "mossy-log",
-      "ref": "PRJ—001",
-      "title": "Bloom Fragment",
-      "category": "Nature",
-      "year": "2026",
-      "software": "Blender",
-      "description": "A drifting shard of bark, moss and quartz in bloom. The study that set the direction for everything since — technology used to look at nature closely.",
-      "spec": "GLB · 16K TRIS",
-      "poster": "/models/posters/couronne.webp",
-      "model": "/models/couronne.glb",
-      "renders": [],
-      "stages": [],
-      "shop_poster": null,
-      "shop_figurine": null,
-      "_i18n": {
-        "de": {
-          "description": "Ein treibendes Bruchstück aus Rinde, Moos und blühendem Quarz. Die Studie, die allem danach die Richtung gab — Technik, um die Natur aus der Nähe zu betrachten."
-        },
-        "es": {
-          "description": "Un fragmento a la deriva de corteza, musgo y cuarzo en flor. El estudio que marcó el rumbo de todo lo que vino después — la tecnología al servicio de una mirada cercana a la naturaleza."
-        },
-        "fr": {
-          "description": "Un éclat à la dérive d’écorce, de mousse et de quartz en fleur. L’étude qui a donné la direction de tout ce qui a suivi — la technologie mise au service d’un regard rapproché sur la nature."
-        }
-      }
-    },
-    {
       "id": "navana",
       "ref": "PRJ—002",
       "title": "Navana",
@@ -168,6 +141,33 @@
         "fr": {
           "spec": "Image · 1920 × 1080",
           "description": "Une canopée de chapeaux de champignons soudés qui se referme sur un bassin immobile. Construite pour la lumière : tout dans la scène existe pour attraper les rayons qui passent par les trouées."
+        }
+      }
+    },
+    {
+      "id": "mossy-log",
+      "ref": "PRJ—001",
+      "title": "Bloom Fragment",
+      "category": "Nature",
+      "year": "2026",
+      "software": "Blender",
+      "description": "A drifting shard of bark, moss and quartz in bloom. The study that set the direction for everything since — technology used to look at nature closely.",
+      "spec": "GLB · 16K TRIS",
+      "poster": "/models/posters/couronne.webp",
+      "model": "/models/couronne.glb",
+      "renders": [],
+      "stages": [],
+      "shop_poster": null,
+      "shop_figurine": null,
+      "_i18n": {
+        "de": {
+          "description": "Ein treibendes Bruchstück aus Rinde, Moos und blühendem Quarz. Die Studie, die allem danach die Richtung gab — Technik, um die Natur aus der Nähe zu betrachten."
+        },
+        "es": {
+          "description": "Un fragmento a la deriva de corteza, musgo y cuarzo en flor. El estudio que marcó el rumbo de todo lo que vino después — la tecnología al servicio de una mirada cercana a la naturaleza."
+        },
+        "fr": {
+          "description": "Un éclat à la dérive d’écorce, de mousse et de quartz en fleur. L’étude qui a donné la direction de tout ce qui a suivi — la technologie mise au service d’un regard rapproché sur la nature."
         }
       }
     },
