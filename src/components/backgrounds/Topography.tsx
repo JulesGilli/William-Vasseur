@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Renderer, Program, Mesh, Triangle } from 'ogl';
+import { lowPower, slowFrameWatch } from '../../lib/perf';
 
 /**
  * Vendored from React Bits (Topography, TypeScript variant).
@@ -333,6 +334,16 @@ const Topography: React.FC<TopographyProps> = ({
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    // LOCAL CHANGE: a full-section shader per frame is the heaviest thing on
+    // the page. Without a graphics card it is computed by the processor and
+    // the whole site lags (William, in Brave), so there the contours are drawn
+    // once and held still; elsewhere they stop the moment frames fall under 30
+    // per second.
+    let still = lowPower();
+    const watch = slowFrameWatch(() => {
+      still = true;
+    });
+
     let raf = 0;
     let isVisible = true;
     let isPageVisible = !document.hidden;
@@ -365,11 +376,16 @@ const Topography: React.FC<TopographyProps> = ({
       u.uMouseActive.value = mouseActive;
 
       renderer.render({ scene: mesh });
+      watch(t);
+      if (still) {
+        raf = 0;
+        return;
+      }
       raf = requestAnimationFrame(loop);
     };
 
     const tryStart = () => {
-      if (reduceMotion) return;
+      if (reduceMotion || still) return;
       if (isVisible && isPageVisible && raf === 0) raf = requestAnimationFrame(loop);
     };
     const tryStop = () => {
@@ -418,7 +434,9 @@ const Topography: React.FC<TopographyProps> = ({
       ctxMap.delete(container);
       try {
         container.removeChild(canvas);
-      } catch {}
+      } catch {
+        // Already detached along with the section.
+      }
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
   }, []);

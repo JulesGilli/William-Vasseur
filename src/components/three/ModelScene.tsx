@@ -1,12 +1,14 @@
-import React, { Suspense, useEffect, useMemo, useRef } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import {
   Bounds,
   Environment,
   OrbitControls,
+  PerformanceMonitor,
   useGLTF,
 } from '@react-three/drei';
-import { Box3, DirectionalLight, Vector3, type Group } from 'three';
+import { Box3, DirectionalLight, Vector3, type Group, type Light, type Mesh } from 'three';
+import { lowPower } from '../../lib/perf';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 
 const UP = new Vector3(0, 1, 0);
@@ -43,7 +45,25 @@ export interface ModelSceneProps {
 /** Every model ends up with its longest side spanning this many units. */
 const NORMALISED_SIZE = 2;
 
-function Model({ url, onReady }: {url: string;onReady?: () => void;}) {
+/** Shadow settings for any light that casts them, ours or the file's. */
+function castShadows(light: Light) {
+  light.castShadow = true;
+  const shadow = light.shadow;
+  if (!shadow) return;
+  shadow.mapSize.set(2048, 2048);
+  // Enough bias to keep the moss from shadowing itself in stripes, not so
+  // much that the crystals' shadows come loose from their bases.
+  shadow.bias = -0.0004;
+  shadow.normalBias = 0.02;
+}
+
+function Model({
+  url,
+  onReady,
+  onLights
+}: {url: string;onReady?: () => void;
+  /** Tells the scene the file brought its own lights. */
+  onLights?: (has: boolean) => void;}) {
   const { scene } = useGLTF(url);
 
   // These arrive from the generator at wildly different scales. Normalising to
@@ -52,6 +72,16 @@ function Model({ url, onReady }: {url: string;onReady?: () => void;}) {
   const { model, scale, offset } = useMemo(() => {
     // useGLTF caches per URL, so each mount needs its own copy of the graph.
     const clone = scene.clone(true);
+    clone.traverse((object) => {
+      if ((object as Mesh).isMesh) {
+        object.castShadow = true;
+        object.receiveShadow = true;
+      }
+      // Lights exported from Blender (glTF "Punctual Lights") arrive in the
+      // graph. Directional and spot lights get shadows like ours.
+      const light = object as Light;
+      if (light.isLight && ((light as DirectionalLight).isDirectionalLight || 'angle' in light)) castShadows(light);
+    });
     const box = new Box3().setFromObject(clone);
     const size = box.getSize(new Vector3());
     const centre = box.getCenter(new Vector3());
@@ -62,10 +92,22 @@ function Model({ url, onReady }: {url: string;onReady?: () => void;}) {
     };
   }, [scene]);
 
+  const hasLights = useMemo(() => {
+    let found = false;
+    model.traverse((object) => {
+      if ((object as Light).isLight) found = true;
+    });
+    return found;
+  }, [model]);
+
   // Runs only after Suspense resolves, which is exactly "the model is here".
   useEffect(() => {
     onReady?.();
   }, [onReady]);
+
+  useEffect(() => {
+    onLights?.(hasLights);
+  }, [hasLights, onLights]);
 
   return (
     <group scale={scale}>
@@ -173,25 +215,60 @@ export default function ModelScene({
   // look the way he lit it, whatever the page around it is doing.
   void theme;
 
+  // Without a graphics card, or when frames start dropping, draw less: no
+  // shadows and a 1:1 pixel ratio. Never switched back on during the visit,
+  // so the quality does not flicker.
+  const [light, setLight] = useState(lowPower);
+  // A file that brings its own lights is lit by them, not by ours.
+  const [ownLights, setOwnLights] = useState(false);
+
   return (
     <Canvas
       // No tone mapping. The default (ACES) dulls saturated colour and
       // crushes highlights — the crystals came out grey-blue and the flowers
       // flat. Linear output is what William checks his exports in.
       flat
+      shadows="soft"
       // 'never' fully parks the render loop for offscreen viewers.
       frameloop={active ? 'always' : 'never'}
-      dpr={[1, 1.75]}
+      dpr={light ? 1 : [1, 1.75]}
       camera={{ fov: 32, position: [0, 0.6, 4.2] }}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       style={{ touchAction: 'pan-y' }}>
 
+      <PerformanceMonitor onDecline={() => setLight(true)} />
+
       {/* The rig William previews his models in (gltf-viewer.donmccurdy.com):
-          a real sky for reflections, a soft fill, one key light. A sky is what
-          the crystals need — lightformers gave them nothing to reflect. */}
+          a real sky for reflections, a soft fill, a key light — plus what
+          that viewer lacks and he asked for, shadows. The key is a sun fixed
+          in the world, low from the left, so the crystals and flowers cast on
+          the moss and the inside of the ring falls into shade; as the camera
+          circles, the shadows move across the piece. A light riding with the
+          camera fills whatever side faces the visitor. */}
       <Environment files={ENVIRONMENT} />
-      <ambientLight intensity={0.3} />
-      <Headlight intensity={2.5} />
+      <ambientLight intensity={0.25} />
+      {ownLights ?
+      null :
+      <>
+          <Headlight intensity={1.4} />
+          <directionalLight
+          position={[-3.5, 2.2, 1]}
+          intensity={2.2}
+          castShadow={!light}
+          shadow-mapSize={[2048, 2048]}
+          shadow-bias={-0.0004}
+          shadow-normalBias={0.02}
+          // The model is normalised to 2 units; this box holds it with room
+          // for the float.
+          shadow-camera-left={-1.6}
+          shadow-camera-right={1.6}
+          shadow-camera-top={1.6}
+          shadow-camera-bottom={-1.6}
+          shadow-camera-near={0.5}
+          shadow-camera-far={12} />
+
+        </>
+      }
 
       <Suspense fallback={null}>
         {/* Bounds fits a cube of the model's longest side against the canvas's
@@ -201,13 +278,14 @@ export default function ModelScene({
             is a speck. The default near/far already cover a 2-unit scene. */}
         <Bounds fit observe margin={fit}>
           <Float>
-            <Model url={url} onReady={onReady} />
+            <Model url={url} onReady={onReady} onLights={setOwnLights} />
           </Float>
         </Bounds>
       </Suspense>
 
-      {/* No contact shadow on purpose: grounding the mesh to a floor plane
-          fights the effect of it lifting out of its frame. */}
+      {/* Shadows fall on the piece itself, never on a floor: grounding the
+          mesh to a plane would fight the effect of it lifting out of its
+          frame. */}
 
       <Rig resetKey={resetKey} />
       <AutoOrbit enabled={autoRotate && active} />

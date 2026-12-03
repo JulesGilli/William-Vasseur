@@ -6,12 +6,10 @@
  *
  * Turns an authoring export into something worth downloading.
  *
- * Sculpting tools hand out 2K PNGs on every material slot, which is most of a
- * 20MB file and none of what a viewer at 500px can show. Each slot is resized
- * to what it can actually carry — colour reads at 1K, a normal at 512, the
- * packed roughness/metal/occlusion at 256 — re-encoded as WebP, and the
- * geometry is quantised and meshopt-compressed. Slot budgets match the models
- * already on the site, so a new piece sits in the same weight class.
+ * Exports come with 2K PNGs on every material slot, most of a 20MB file. The
+ * maps that carry visible detail keep their 2K — colour and relief — and the
+ * rest come down to 1K; everything is re-encoded as WebP, and the geometry is
+ * quantised and meshopt-compressed. A 2K crown lands around 3MB.
  */
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
@@ -33,18 +31,19 @@ if (!IN || !OUT || rest.length) {
  * detail averages out and the whole surface turns glossy — while a near-flat
  * one never notices.
  *
- * The normal map gets the bigger budget, measured on the crown at the site's
- * own lighting: fine surface detail lives in the relief, not the colour.
- * Normals 512 -> 1024 lifted resolved detail by 27% for +326kB; colour
- * 1024 -> 2048 managed 9% for +564kB. Anisotropic filtering, for the record,
- * changed nothing measurable.
+ * Measured on the crown under the site's lighting, as on-screen detail (mean
+ * Laplacian over the model's pixels), against the earlier 1K build: at the
+ * home page's framing, colour at 2K alone gave +4% and colour plus relief at
+ * 2K gave +17%; in close-up, as in the project pop-up, +12% and +68%. The
+ * relief carries most of it. William, looking at his 2K export in a viewer,
+ * found the 1K one visibly softer, and it is his work on show: 2K it is.
  */
 const BUDGET = {
-  baseColor: 1024,
-  normal: 1024,
-  emissive: 256,
-  metallicRoughness: 256,
-  occlusion: 256
+  baseColor: 2048,
+  normal: 2048,
+  emissive: 1024,
+  metallicRoughness: 1024,
+  occlusion: 1024
 };
 for (const arg of process.argv.slice(2).filter((a) => a.startsWith('--'))) {
   const [slot, px] = arg.slice(2).split('=');

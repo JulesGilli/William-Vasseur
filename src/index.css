@@ -75,3 +75,12 @@ body {
   outline: 1px solid var(--ink);
   outline-offset: 3px;
 }
+
+/* Without a graphics card (see src/lib/perf.ts), blur behind the header and
+   the pop-ups is recomputed by the processor on every scroll frame. The
+   surfaces are near-opaque already; dropping the blur costs almost nothing
+   to look at and a great deal less to draw. */
+html.lite [class*="backdrop-blur"] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
