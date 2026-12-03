@@ -57,6 +57,7 @@ interface ProductRow {
   spec: string;
   image: string;
   model: string | null;
+  mockup: string | null;
   currency: string;
   lead_time: string;
   position: number;
@@ -115,6 +116,7 @@ async function listProducts(): Promise<Response> {
     spec: p.spec,
     image: p.image,
     model: p.model ?? undefined,
+    mockup: p.mockup ?? undefined,
     currency: p.currency,
     leadTime: p.lead_time,
     _i18n: productI18n(p.i18n),

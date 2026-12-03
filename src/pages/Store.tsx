@@ -17,6 +17,7 @@ import {
 '../lib/shop/types';
 import { t } from '../i18n';
 import { site } from '../data/content';
+import { useContact } from '../components/ContactDialog';
 
 function ProductCard({
   product,
@@ -83,6 +84,16 @@ function ProductCard({
                   className="aspect-square w-full object-contain p-6"
                   whileHover={reduced ? undefined : { scale: 1.06 }}
                   transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }} />
+
+                  {/* Hovering a print shows it on a wall. */}
+                  {product.mockup ?
+                <img
+                  src={product.mockup}
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                  className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100" /> :
+                null}
 
                 </div>
               </BlueprintFrame>
@@ -257,10 +268,10 @@ function useCheckoutReturn(clear: () => void): 'success' | 'cancelled' | null {
  * editor (Boutique → Projet sur mesure); until he has, nothing shows.
  */
 function Commission() {
+  const contact = useContact();
   const custom = site.custom;
   if (!custom?.title) return null;
   const email = site.contact.email;
-  const subject = encodeURIComponent(custom.title);
 
   return (
     <section aria-labelledby="commission-title" className="mb-16">
@@ -273,8 +284,9 @@ function Commission() {
             <p className="mt-5 max-w-xl text-sm leading-relaxed text-muted">{custom.text}</p>
           </div>
           <div className="flex flex-col items-start gap-3 lg:items-end">
-            <a
-              href={`mailto:${email}?subject=${subject}`}
+            <button
+              type="button"
+              onClick={() => contact('commission')}
               className="group relative inline-flex items-center gap-3 overflow-hidden rounded-full bg-ink px-7 py-3.5 font-display text-sm tracking-tight text-bg">
 
               <span
@@ -283,9 +295,9 @@ function Commission() {
 
               <span className="relative">{custom.button}</span>
               <ArrowRightIcon className="relative h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
-            </a>
-            {/* The address in plain text too: a mail link does nothing on a
-                computer without a mail app set up. */}
+            </button>
+            {/* The address in plain text too, for those who would rather
+                write from their own mail. */}
             <span className="select-all font-mono text-[11px] text-muted">{email}</span>
           </div>
         </div>

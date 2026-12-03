@@ -131,20 +131,22 @@ const es: LegalWriter = (c) => ({
       heading: 'Qué datos se recogen',
       body: [
       'Navegar por el sitio no requiere cuenta y no instala rastreadores publicitarios ni de analítica.',
-      'Al hacer un pedido se recogen: la dirección de correo electrónico, el nombre y la dirección de entrega, así como el contenido y el importe del pedido. Los datos de la tarjeta se introducen en la página de Stripe y nunca llegan al vendedor.']
+      'Al hacer un pedido se recogen: la dirección de correo electrónico, el nombre y la dirección de entrega, así como el contenido y el importe del pedido. Los datos de la tarjeta se introducen en la página de Stripe y nunca llegan al vendedor.',
+      'El formulario de contacto recoge el nombre, la dirección de correo y el mensaje enviados, así como el idioma y la página del sitio desde la que se envió.']
 
     },
     {
       heading: 'Para qué y durante cuánto tiempo',
       body: [
       'Estos datos sirven para ejecutar el pedido (preparación, entrega, posventa) y para cumplir las obligaciones contables del vendedor.',
-      'Los datos de los pedidos se conservan diez años, plazo exigido para los documentos contables. No se venden ni se usan con fines publicitarios.']
+      'Los datos de los pedidos se conservan diez años, plazo exigido para los documentos contables. No se venden ni se usan con fines publicitarios.',
+      'Los mensajes del formulario de contacto solo se usan para responderlos y se eliminan como máximo tres años después del último intercambio.']
 
     },
     {
       heading: 'Destinatarios',
       body: [
-      'Stripe (pago), Supabase (alojamiento de la base de datos de pedidos, en la Unión Europea), el transportista encargado de la entrega y GitHub (alojamiento del sitio, que guarda registros técnicos que incluyen la dirección IP).']
+      'Stripe (pago), Supabase (alojamiento de la base de datos de pedidos y mensajes, en la Unión Europea), Resend (envío de los mensajes del formulario al buzón del vendedor), el transportista encargado de la entrega y GitHub (alojamiento del sitio, que guarda registros técnicos que incluyen la dirección IP).']
 
     },
     {

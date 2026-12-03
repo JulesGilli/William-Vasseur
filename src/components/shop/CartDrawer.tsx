@@ -8,6 +8,7 @@ import { Link } from 'react-router-dom';
 import { formatPrice, isInStock, shipCountries, type ShipCountry } from '../../lib/shop/types';
 import { t } from '../../i18n';
 import { legalReady, vatExempt } from '../../lib/legal';
+import { useOverlay } from '../../lib/overlay';
 
 export function CartDrawer() {
   const reduced = useReducedMotion();
@@ -15,19 +16,7 @@ export function CartDrawer() {
   const [checkingOut, setCheckingOut] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close();
-    };
-    document.addEventListener('keydown', onKey);
-    const { overflow } = document.body.style;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = overflow;
-    };
-  }, [isOpen, close]);
+  useOverlay(isOpen, close);
 
   // A stale message from a previous attempt would be misleading next time.
   useEffect(() => {
@@ -63,10 +52,12 @@ export function CartDrawer() {
     <AnimatePresence>
       {isOpen ?
       <motion.div
-        className="fixed inset-0 z-[90]"
+        // Above the pop-ups (z-100): "Add to cart" in a product's pop-up opens
+        // the cart, and it used to open underneath, out of sight.
+        className="fixed inset-0 z-[110]"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+        exit={{ opacity: 0, pointerEvents: 'none' }}
         transition={{ duration: reduced ? 0.01 : 0.25 }}>
 
           <div
@@ -124,7 +115,7 @@ export function CartDrawer() {
                         <span className="font-display text-sm tracking-tight">
                           {line.product.name.toUpperCase()}
                         </span>
-                        <span className="font-mono text-sm">
+                        <span className="font-sans text-sm font-medium tabular-nums">
                           {formatPrice(line.lineTotalCents, line.product.currency)}
                         </span>
                       </div>
@@ -183,52 +174,46 @@ export function CartDrawer() {
 
             <footer className="border-t border-line p-5">
               {/* Everything the order will cost, before the payment page: a
-                  total that only appears there is how carts get abandoned. */}
-              <dl className="flex flex-col gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
-                <div className="flex items-baseline justify-between">
-                  <dt>{t.cart.subtotal}</dt>
-                  <dd className="text-xs text-ink">{formatPrice(totals.subtotalCents, totals.currency)}</dd>
-                </div>
-                <div className="flex items-center justify-between gap-3">
-                  <dt>
-                    <label htmlFor="cart-country">{t.cart.deliverTo}</label>
-                  </dt>
-                  <dd>
-                    <select
-                    id="cart-country"
-                    value={country}
-                    onChange={(e) => setCountry(e.target.value as ShipCountry)}
-                    className="cursor-pointer border border-line bg-bg px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink outline-none focus-visible:border-ink">
+                  total that only appears there is how carts get abandoned.
 
-                      {shipCountries.map((code) =>
-                    <option key={code} value={code}>{t.cart.countries[code]}</option>
-                    )}
-                    </select>
-                  </dd>
-                </div>
-                <div className="flex items-baseline justify-between">
-                  <dt>{t.cart.shipping}</dt>
-                  <dd className="text-xs text-ink">
-                    {totals.shippingCents === 0 ? t.cart.free : formatPrice(totals.shippingCents, totals.currency)}
-                  </dd>
-                </div>
+                  Set on a centre line, labels ending where amounts begin, as
+                  William preferred: across the full width of the drawer the eye
+                  lost which figure went with which line. A row lights up as a
+                  whole under the pointer, and the amounts are in Inter: the
+                  display face drew the euro sign close enough to a pound
+                  sign to be read as one. */}
+              <dl className="grid grid-cols-[1fr_auto_1fr] items-center font-mono text-[10px] uppercase tracking-[0.2em]">
+                <Row label={t.cart.subtotal}>
+                  <Amount cents={totals.subtotalCents} />
+                </Row>
+                <Row label={<label htmlFor="cart-country">{t.cart.deliverTo}</label>}>
+                  <select
+                  id="cart-country"
+                  value={country}
+                  onChange={(e) => setCountry(e.target.value as ShipCountry)}
+                  className="-my-1 cursor-pointer border border-line bg-bg px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink outline-none focus-visible:border-ink">
+
+                    {shipCountries.map((code) =>
+                  <option key={code} value={code}>{t.cart.countries[code]}</option>
+                  )}
+                  </select>
+                </Row>
+                <Row label={t.cart.shipping}>
+                  {totals.shippingCents === 0 ?
+                <span className="font-sans text-sm normal-case tracking-normal">{t.cart.free}</span> :
+                <Amount cents={totals.shippingCents} />}
+                </Row>
+                <Row label={t.cart.total} total>
+                  <Amount cents={totals.totalCents} large />
+                </Row>
               </dl>
               {shipping.freeFromCents > 0 && totals.shippingCents > 0 ?
-            <p className="mt-1 text-right font-mono text-[10px] tracking-[0.1em] text-muted">
+            <p className="mt-1 text-center font-mono text-[10px] tracking-[0.08em] text-muted">
                   {t.cart.freeFrom(formatPrice(shipping.freeFromCents, totals.currency))}
                 </p> :
             null}
-
-              <div className="mt-3 flex items-baseline justify-between border-t border-line pt-3">
-                <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-muted">
-                  {t.cart.total}
-                </span>
-                <span className="font-display text-lg tracking-tight">
-                  {formatPrice(totals.totalCents, totals.currency)}
-                </span>
-              </div>
               {vatExempt ?
-            <p className="mt-1 font-mono text-[10px] tracking-[0.06em] text-muted">{t.cart.vat}</p> :
+            <p className="mt-1 text-center font-mono text-[10px] tracking-[0.06em] text-muted">{t.cart.vat}</p> :
             null}
 
               {notice ?
@@ -270,6 +255,33 @@ export function CartDrawer() {
     </AnimatePresence>,
     document.body
   );
+}
+
+/**
+ * One line of the summary: label right-aligned up to the centre, a short rule
+ * across it, the value from the centre on. The whole line answers the pointer,
+ * so label and amount read as one thing.
+ */
+function Row({ label, children, total = false }: {label: React.ReactNode;children: React.ReactNode;total?: boolean;}) {
+  return (
+    <div
+      className={`group col-span-3 grid grid-cols-subgrid items-center gap-x-3 px-2 transition-colors hover:bg-surface/60 ${
+      total ? 'mt-2 border-t border-line py-3' : 'py-1.5'}`
+      }>
+
+      <dt className={`text-right ${total ? 'text-ink' : 'text-muted'}`}>{label}</dt>
+      <span aria-hidden="true" className="h-px w-6 bg-line transition-colors group-hover:bg-ink" />
+      <dd className="text-left text-ink">{children}</dd>
+    </div>);
+
+}
+
+function Amount({ cents, large = false }: {cents: number;large?: boolean;}) {
+  return (
+    <span className={`font-sans normal-case tracking-normal tabular-nums ${large ? 'text-lg font-semibold' : 'text-sm'}`}>
+      {formatPrice(cents)}
+    </span>);
+
 }
 
 function Step({

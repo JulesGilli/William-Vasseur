@@ -85,6 +85,27 @@ Two more `site_content` rows, edited under *Livraison & légal*:
   with these; the footer links to them only once name, SIRET and address
   are set. French is the reference text.
 
+### Contact form
+
+The site's "write to William" form posts to the `contact` function
+(verify_jwt off), which keeps every message in `messages` — read, marked
+and deleted in the editor's Messages tab — and, when `RESEND_API_KEY` is
+set, mails it to William as one condensed message
+(`[Site] <kind> — <name>`, reply-to the sender). Optional secrets:
+`CONTACT_TO` (default: the legal or contact e-mail), `CONTACT_FROM`
+(default `onboarding@resend.dev`, which Resend only delivers to the address
+the Resend account was opened with). Abuse guards: a honeypot field, a
+minimum time to write, three messages per sender per ten minutes (sender =
+SHA-256 of IP and day, never stored raw).
+
+### Posters on a wall
+
+`site_content.mockup` holds William's room templates (a room image with the
+frame's inside painted #00FF00, plus an optional transparent light layer,
+for a portrait and a landscape frame). At every publish
+`tools/pull-content.mjs` composes each Poster-family product into the
+matching room with `tools/mockup.mjs`; a product's own `mockup` upload wins.
+
 ## What it costs
 
 Stripe has no monthly fee; it takes a cut per sale. Supabase stays on the

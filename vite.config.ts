@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
@@ -23,16 +23,24 @@ export default defineConfig({
   },
 })
 
-// GitHub Pages has no server-side rewrite: a direct hit on /projects returns its
-// 404 page. Shipping a copy of index.html as 404.html makes the SPA boot anyway.
+/** Every route the app answers, besides the home page. */
+const ROUTES = ['projects', 'store', 'legal', 'terms', 'privacy']
+
+// GitHub Pages has no server-side rewrite: a direct hit on /projects returned
+// the 404 page, with a 404 status, which link previews and search engines take
+// at its word. Each route gets its own copy of index.html, so it answers 200;
+// 404.html stays for anything else.
 function spaFallback(): Plugin {
   return {
     name: 'spa-404-fallback',
     closeBundle() {
       const dist = resolve(rootDir, 'dist')
       const index = resolve(dist, 'index.html')
-      if (existsSync(index)) {
-        copyFileSync(index, resolve(dist, '404.html'))
+      if (!existsSync(index)) return
+      copyFileSync(index, resolve(dist, '404.html'))
+      for (const route of ROUTES) {
+        mkdirSync(resolve(dist, route), { recursive: true })
+        copyFileSync(index, resolve(dist, route, 'index.html'))
       }
     },
   }

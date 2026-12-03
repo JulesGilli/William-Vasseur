@@ -9,6 +9,7 @@ import { Home } from './pages/Home';
 import { Projects } from './pages/Projects';
 import { Store } from './pages/Store';
 import { Legal } from './pages/Legal';
+import { ContactProvider } from './components/ContactDialog';
 
 /** Needs to sit inside the router so it can read the current location. */
 function AnimatedRoutes() {
@@ -67,6 +68,7 @@ export function App() {
     <ThemeProvider>
       <CartProvider>
         <BrowserRouter basename={import.meta.env.BASE_URL}>
+          <ContactProvider>
           {/* The model viewers spill past their frames on purpose, which at
               narrow widths runs off the page and leaves the whole site
               scrollable sideways. Clipped here rather than shrinking the
@@ -82,6 +84,7 @@ export function App() {
             <Footer />
           </div>
           <CartDrawer />
+          </ContactProvider>
         </BrowserRouter>
       </CartProvider>
     </ThemeProvider>);

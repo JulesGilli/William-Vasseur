@@ -11,6 +11,7 @@ import {
   type Product } from
 '../../lib/shop/types';
 import { t } from '../../i18n';
+import { useOverlay } from '../../lib/overlay';
 
 interface ProductDialogProps {
   product: Product | null;
@@ -29,24 +30,10 @@ export function ProductDialog({ product, onClose }: ProductDialogProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const open = product !== null;
 
+  useOverlay(open, onClose);
   useEffect(() => {
-    if (!open) return;
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKey);
-
-    // Freeze the shop behind, and put focus somewhere useful inside.
-    const { overflow } = document.body.style;
-    document.body.style.overflow = 'hidden';
-    closeRef.current?.focus();
-
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = overflow;
-    };
-  }, [open, onClose]);
+    if (open) closeRef.current?.focus();
+  }, [open]);
 
   return createPortal(
     <AnimatePresence>
@@ -57,7 +44,7 @@ export function ProductDialog({ product, onClose }: ProductDialogProps) {
         aria-label={product.name}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+        exit={{ opacity: 0, pointerEvents: 'none' }}
         transition={{ duration: reduced ? 0.01 : 0.3 }}
         onClick={onClose}
         // Darkened and blurred, so the shop stays there as context without
@@ -101,6 +88,8 @@ function Detail({ product }: {product: Product;}) {
   const { add } = useCart();
   const [variantId, setVariantId] = useState(() => cheapestVariant(product).id);
   const [justAdded, setJustAdded] = useState(false);
+  // The artwork, or the artwork on a wall.
+  const [inRoom, setInRoom] = useState(false);
 
   const variant = product.variants.find((v) => v.id === variantId) ?? product.variants[0];
   const available = isInStock(variant);
@@ -123,16 +112,41 @@ function Detail({ product }: {product: Product;}) {
           aspect="aspect-square"
           bleed="4%" /> :
 
-        <div className="relative border border-line bg-surface/40">
-            <span
-            aria-hidden="true"
-            className="absolute -left-px -top-px z-20 h-6 w-6 border-b border-r border-line bg-bg" />
+        <div>
+            <div className="relative border border-line bg-surface/40">
+              <span
+              aria-hidden="true"
+              className="absolute -left-px -top-px z-20 h-6 w-6 border-b border-r border-line bg-bg" />
 
-            <img
-            src={product.image}
-            alt={product.name}
-            className="aspect-square w-full object-contain p-8" />
+              <img
+              src={inRoom && product.mockup ? product.mockup : product.image}
+              alt={inRoom ? t.store.inRoomAlt(product.name) : product.name}
+              // The whole room, never cropped: a portrait room in a square frame
+              // would otherwise lose the top of its frame.
+              className={`aspect-square w-full object-contain ${inRoom ? '' : 'p-8'}`} />
 
+            </div>
+            {product.mockup ?
+          <div className="mt-3 flex gap-2" role="group" aria-label={t.store.views}>
+                {[
+            { room: false, src: product.image, label: t.store.artwork },
+            { room: true, src: product.mockup, label: t.store.inRoom }].
+            map((view) =>
+            <button
+              key={view.label}
+              type="button"
+              onClick={() => setInRoom(view.room)}
+              aria-pressed={inRoom === view.room}
+              className={`flex items-center gap-2 border p-1 pr-3 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors ${
+              inRoom === view.room ? 'border-ink text-ink' : 'border-line text-muted hover:border-ink hover:text-ink'}`
+              }>
+
+                    <img src={view.src} alt="" className="h-10 w-10 object-cover" />
+                    {view.label}
+                  </button>
+            )}
+              </div> :
+          null}
           </div>
         }
       </div>

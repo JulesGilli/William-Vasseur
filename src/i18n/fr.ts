@@ -93,6 +93,10 @@ const fr: Dictionary = {
     'Tirages, figurines et dioramas — produits en petites séries numérotées à partir de mes propres fichiers, expédiés depuis Toulouse. Fais-les tourner en 3D avant de te décider.',
     families: { Poster: 'Poster', Figurine: 'Figurine', Diorama: 'Diorama' },
     commission: 'Sur mesure',
+    artwork: 'Œuvre',
+    inRoom: 'Au mur',
+    views: 'Vues',
+    inRoomAlt: (name) => `${name}, encadré au mur`,
     viewDetails: 'Voir le détail',
     details: (name) => `${name} — détail`,
     close3d: 'Fermer la 3D',
@@ -155,6 +159,27 @@ const fr: Dictionary = {
       AT: 'Autriche',
       IE: 'Irlande'
     }
+  },
+  contact: {
+    eyebrow: 'Contact',
+    title: 'ÉCRIRE À WILLIAM',
+    kindLabel: 'C’est pour',
+    kinds: { commission: 'Projet sur mesure', order: 'Une commande', collab: 'Collaboration', other: 'Autre chose' },
+    name: 'Nom',
+    email: 'E-mail',
+    budget: 'Budget (facultatif)',
+    budgetHint: 'ex. 150–300 €',
+    message: 'Message',
+    commissionHint: 'Ce que tu as en tête : le sujet, le format (rendu, tirage, figurine), la taille, une date s’il y en a une.',
+    privacy: 'Ton nom, ton e-mail et ton message servent uniquement à te répondre.',
+    send: 'ENVOYER',
+    sending: 'ENVOI…',
+    sent: 'Message envoyé. William te répond par e-mail.',
+    badEmail: 'Cette adresse e-mail ne semble pas correcte.',
+    shortMessage: 'Le message est un peu court : une phrase ou deux suffisent.',
+    busy: 'Plusieurs messages viennent de partir d’ici. Réessaie dans quelques minutes, ou écris directement à',
+    failed: 'Le message n’a pas pu partir. Réessaie, ou écris directement à',
+    write: 'Écrire un message'
   },
   legal: {
     sheet: 'Index / Légal',

@@ -131,20 +131,22 @@ const en: LegalWriter = (c) => ({
       heading: 'What is collected',
       body: [
       'Browsing the site needs no account and sets no advertising or analytics trackers.',
-      'When you order, the following are collected: e-mail address, name and delivery address, and the content and amount of the order. Card details are entered on Stripe’s page and never reach the seller.']
+      'When you order, the following are collected: e-mail address, name and delivery address, and the content and amount of the order. Card details are entered on Stripe’s page and never reach the seller.',
+      'The contact form collects the name, e-mail address and message sent, and the language and page of the site it was sent from.']
 
     },
     {
       heading: 'Why, and for how long',
       body: [
       'This data is used to fulfil the order (preparation, delivery, after-sales) and to meet the seller’s accounting obligations.',
-      'Order data is kept for ten years, as required for accounting records. It is neither sold nor used for advertising.']
+      'Order data is kept for ten years, as required for accounting records. It is neither sold nor used for advertising.',
+      'Messages from the contact form are used only to answer them, and deleted at the latest three years after the last exchange.']
 
     },
     {
       heading: 'Who receives it',
       body: [
-      'Stripe (payment), Supabase (hosting of the order database, in the European Union), the carrier delivering the parcel, and GitHub (hosting of the site, which keeps technical logs including IP addresses).']
+      'Stripe (payment), Supabase (hosting of the order and message database, in the European Union), Resend (delivery of contact-form messages to the seller’s inbox), the carrier delivering the parcel, and GitHub (hosting of the site, which keeps technical logs including IP addresses).']
 
     },
     {

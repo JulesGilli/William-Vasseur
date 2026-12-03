@@ -39,6 +39,8 @@ export interface Product {
   image: string;
   /** Present when the piece can be turned around in 3D before buying. */
   model?: string;
+  /** The print on a wall, to help picture it at home. */
+  mockup?: string;
   currency: Currency;
   variants: ProductVariant[];
   /** Free-text dispatch estimate, e.g. "Ships in 5–7 days". */

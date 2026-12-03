@@ -131,20 +131,22 @@ const de: LegalWriter = (c) => ({
       heading: 'Welche Daten erhoben werden',
       body: [
       'Für den Besuch der Website ist kein Konto nötig; es werden keine Werbe- oder Analyse-Tracker gesetzt.',
-      'Bei einer Bestellung werden erhoben: E-Mail-Adresse, Name und Lieferadresse sowie Inhalt und Betrag der Bestellung. Kartendaten werden auf der Seite von Stripe eingegeben und gelangen nie zum Verkäufer.']
+      'Bei einer Bestellung werden erhoben: E-Mail-Adresse, Name und Lieferadresse sowie Inhalt und Betrag der Bestellung. Kartendaten werden auf der Seite von Stripe eingegeben und gelangen nie zum Verkäufer.',
+      'Das Kontaktformular erhebt Name, E-Mail-Adresse und Nachricht sowie die Sprache und die Seite der Website, von der es gesendet wurde.']
 
     },
     {
       heading: 'Wozu und wie lange',
       body: [
       'Diese Daten dienen der Ausführung der Bestellung (Vorbereitung, Lieferung, Kundendienst) und der Erfüllung der Buchführungspflichten des Verkäufers.',
-      'Bestelldaten werden zehn Jahre aufbewahrt, wie für Buchungsbelege vorgeschrieben. Sie werden weder verkauft noch für Werbung genutzt.']
+      'Bestelldaten werden zehn Jahre aufbewahrt, wie für Buchungsbelege vorgeschrieben. Sie werden weder verkauft noch für Werbung genutzt.',
+      'Nachrichten aus dem Kontaktformular dienen nur ihrer Beantwortung und werden spätestens drei Jahre nach dem letzten Austausch gelöscht.']
 
     },
     {
       heading: 'Empfänger',
       body: [
-      'Stripe (Zahlung), Supabase (Hosting der Bestelldatenbank in der Europäischen Union), das mit der Zustellung beauftragte Versandunternehmen und GitHub (Hosting der Website; dort werden technische Protokolle einschließlich der IP-Adresse gespeichert).']
+      'Stripe (Zahlung), Supabase (Hosting der Datenbank für Bestellungen und Nachrichten in der Europäischen Union), Resend (Zustellung der Nachrichten aus dem Kontaktformular an das Postfach des Verkäufers), das mit der Zustellung beauftragte Versandunternehmen und GitHub (Hosting der Website; dort werden technische Protokolle einschließlich der IP-Adresse gespeichert).']
 
     },
     {

@@ -52,6 +52,8 @@ const remoteApi = (base: string): ShopApi => ({
       ...p,
       image: media(p.image),
       model: p.model ? media(p.model) : undefined,
+      // Composed at publish time, so only the published catalogue has it.
+      mockup: products.find((built) => built.id === p.id)?.mockup,
     }));
   },
 

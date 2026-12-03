@@ -7,6 +7,7 @@ import { ModelViewer } from './three/ModelViewer';
 import { Lightbox } from './Lightbox';
 import type { GalleryImage, Project } from '../data/projects';
 import { t } from '../i18n';
+import { useOverlay } from '../lib/overlay';
 
 interface ProjectDialogProps {
   project: Project | null;
@@ -38,24 +39,10 @@ export function ProjectDialog({ project, onClose }: ProjectDialogProps) {
   const enlarge = (src: string) => setZoomed(pictures.findIndex((p) => p.src === src));
   useEffect(() => setZoomed(null), [project]);
 
+  useOverlay(open, onClose);
   useEffect(() => {
-    if (!open) return;
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKey);
-
-    // Freeze the sheet behind, and put focus somewhere useful inside.
-    const { overflow } = document.body.style;
-    document.body.style.overflow = 'hidden';
-    closeRef.current?.focus();
-
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = overflow;
-    };
-  }, [open, onClose]);
+    if (open) closeRef.current?.focus();
+  }, [open]);
 
   return createPortal(
     <AnimatePresence>
@@ -66,7 +53,7 @@ export function ProjectDialog({ project, onClose }: ProjectDialogProps) {
         aria-label={project.title}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+        exit={{ opacity: 0, pointerEvents: 'none' }}
         transition={{ duration: reduced ? 0.01 : 0.3 }}
         onClick={onClose}
         // Darkened and blurred, so the sheet stays there as context without

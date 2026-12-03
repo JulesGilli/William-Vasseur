@@ -4,6 +4,38 @@ import { supabase } from '../supabase';
 import { clean, FieldsEditor, Notice, previewUrl, SaveButton, ScreenHeader, type FieldSpec } from '../form';
 import { Block } from './HomeSection';
 
+/**
+ * William's rooms for the "on a wall" images: one image with the inside of the
+ * frame painted pure green, and if he likes a second one with the light on
+ * top, on transparency. Every print gets its own at the next publish.
+ */
+const ROOM = (label: string): FieldSpec => ({
+  kind: 'group',
+  key: label === 'Vertical' ? 'portrait' : 'landscape',
+  label: `Cadre ${label.toLowerCase()}`,
+  fields: [
+  {
+    kind: 'media',
+    key: 'room',
+    label: 'Pièce, cadre en vert',
+    accept: 'image',
+    folder: 'mockups',
+    optional: true,
+    hint: 'PNG, l’intérieur du cadre peint en vert pur (#00FF00), vu de face.'
+  },
+  {
+    kind: 'media',
+    key: 'lights',
+    label: 'Lumière par-dessus (facultatif)',
+    accept: 'image',
+    folder: 'mockups',
+    optional: true,
+    hint: 'PNG transparent de la même taille : reflets sur le verre, ombre du cadre.'
+  }]
+
+});
+const ROOMS: FieldSpec[] = [ROOM('Vertical'), ROOM('Horizontal')];
+
 /** The block under the products: a commission, worked out with the buyer. */
 const COMMISSION: FieldSpec[] = [
 { kind: 'text', key: 'title', label: 'Titre' },
@@ -59,6 +91,15 @@ const FIELDS: FieldSpec[] = [
 { kind: 'media', key: 'image', label: 'Photo', accept: 'image', folder: 'products' },
 {
   kind: 'media',
+  key: 'mockup',
+  label: 'Image au mur (facultatif)',
+  accept: 'image',
+  folder: 'products',
+  optional: true,
+  hint: 'Pour un poster : sans image ici, elle est composée à la publication à partir des modèles de pièce, en bas de cet écran.'
+},
+{
+  kind: 'media',
   key: 'model',
   label: 'Modèle 3D (facultatif)',
   accept: 'model',
@@ -89,6 +130,7 @@ function toForm(row: ProductRow): Value {
     ...columns,
     _i18n: i18n ?? {},
     model: row.model ?? null,
+    mockup: row.mockup ?? null,
     variants: [...row.variants].
     sort((a, b) => a.position - b.position).
     map((v) => ({
@@ -107,14 +149,18 @@ export function ShopSection() {
   const [editing, setEditing] = useState<ProductRow | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [commission, setCommission] = useState<Value | null>(null);
+  const [rooms, setRooms] = useState<Value | null>(null);
 
   useEffect(() => {
     supabase.
     from('site_content').
-    select('value').
-    eq('key', 'custom').
-    maybeSingle().
-    then(({ data }) => setCommission((data?.value as Value) ?? null));
+    select('key, value').
+    in('key', ['custom', 'mockup']).
+    then(({ data }) => {
+      const values = Object.fromEntries((data ?? []).map((r) => [r.key, r.value as Value]));
+      setCommission(values.custom ?? null);
+      setRooms(values.mockup ?? null);
+    });
   }, []);
 
   const load = useCallback(async () => {
@@ -224,6 +270,12 @@ export function ShopSection() {
 
         </div> :
       null}
+
+      {rooms ?
+      <div className="mt-3">
+          <Block blockKey="mockup" title="Posters au mur — modèles de pièce" fields={ROOMS} initial={rooms} open={false} />
+        </div> :
+      null}
     </>);
 
 }
@@ -298,6 +350,7 @@ function ProductEditor({
       spec: v.spec,
       image: v.image,
       model: v.model || null,
+      mockup: v.mockup || null,
       lead_time: v.lead_time,
       currency: 'EUR',
       position: initial.position,

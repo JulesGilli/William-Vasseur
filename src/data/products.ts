@@ -13,5 +13,6 @@ import type { Product } from '../lib/shop/types';
 export const products: Product[] = content.products.map((p) => ({
   ...p,
   image: asset(p.image),
-  model: p.model ? asset(p.model) : undefined
+  model: p.model ? asset(p.model) : undefined,
+  mockup: p.mockup ? asset(p.mockup) : undefined
 }));

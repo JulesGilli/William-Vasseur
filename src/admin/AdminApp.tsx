@@ -1,11 +1,12 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { LogOutIcon } from 'lucide-react';
+import { ExternalLinkIcon, LogOutIcon } from 'lucide-react';
 import { supabase } from './supabase';
 import { HomeSection } from './sections/HomeSection';
 import { ProjectsSection } from './sections/ProjectsSection';
 import { ShopSection } from './sections/ShopSection';
 import { OrdersSection } from './sections/OrdersSection';
+import { MessagesSection } from './sections/MessagesSection';
 import { PublishSection } from './sections/PublishSection';
 import { AccountSection } from './sections/AccountSection';
 import { SettingsSection } from './sections/SettingsSection';
@@ -16,6 +17,7 @@ const SECTIONS = [
 { id: 'projects', label: 'Projets', hint: 'Rendus, étapes, modèles 3D', Component: ProjectsSection },
 { id: 'shop', label: 'Boutique', hint: 'Produits, prix, stock', Component: ShopSection },
 { id: 'orders', label: 'Commandes', hint: 'Ce qui a été acheté', Component: OrdersSection },
+{ id: 'messages', label: 'Messages', hint: 'Le formulaire de contact', Component: MessagesSection },
 { id: 'settings', label: 'Livraison & légal', hint: 'Frais de port, mentions légales', Component: SettingsSection },
 { id: 'publish', label: 'Publier', hint: 'Mettre le site à jour', Component: PublishSection },
 { id: 'account', label: 'Mon compte', hint: 'Changer de mot de passe', Component: AccountSection }] as
@@ -172,6 +174,18 @@ function Shell({ email }: {email: string;}) {
             <p className="font-display text-sm tracking-tight">WILLIAM VASSEUR</p>
           </div>
           <div className="flex items-center gap-3">
+            {/* The public site as it is now, in its own tab so the editor keeps
+                whatever is being worked on. What is saved but not yet
+                published will not be on it. */}
+            <a
+              href={import.meta.env.BASE_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 border border-line px-2.5 py-1.5 text-[12px] text-muted transition-colors hover:border-ink hover:text-ink">
+
+              <ExternalLinkIcon className="h-3.5 w-3.5" aria-hidden="true" />
+              Voir le site
+            </a>
             <span className="hidden font-mono text-[11px] text-muted sm:inline">{email}</span>
             <button
               type="button"

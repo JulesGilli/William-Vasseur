@@ -99,6 +99,10 @@ const en = {
     'Prints, figurines and dioramas — produced in small numbered batches from my own files, shipped from Toulouse. Turn any of them over in 3D before you decide.',
     families: { Poster: 'Poster', Figurine: 'Figurine', Diorama: 'Diorama' } as Record<string, string>,
     commission: 'Commission',
+    artwork: 'Artwork',
+    inRoom: 'On a wall',
+    views: 'Views',
+    inRoomAlt: (name: string) => `${name}, framed on a wall`,
     viewDetails: 'View details',
     details: (name: string) => `${name} — details`,
     close3d: 'Close 3D',
@@ -161,6 +165,27 @@ const en = {
       AT: 'Austria',
       IE: 'Ireland'
     } as Record<string, string>
+  },
+  contact: {
+    eyebrow: 'Contact',
+    title: 'WRITE TO WILLIAM',
+    kindLabel: 'About',
+    kinds: { commission: 'Custom project', order: 'An order', collab: 'Collaboration', other: 'Something else' } as Record<string, string>,
+    name: 'Name',
+    email: 'E-mail',
+    budget: 'Budget (optional)',
+    budgetHint: 'e.g. 150–300 €',
+    message: 'Message',
+    commissionHint: 'What you have in mind: the subject, the format (render, print, figurine), the size, a date if there is one.',
+    privacy: 'Your name, e-mail and message are used only to reply to you.',
+    send: 'SEND',
+    sending: 'SENDING…',
+    sent: 'Message sent. William will reply by e-mail.',
+    badEmail: 'That e-mail address does not look right.',
+    shortMessage: 'The message is a little short: a sentence or two is enough.',
+    busy: 'Several messages have just left from here. Try again in a few minutes, or write directly to',
+    failed: 'The message could not be sent. Try again, or write directly to',
+    write: 'Send a message'
   },
   legal: {
     sheet: 'Index / Legal',

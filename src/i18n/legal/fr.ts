@@ -131,20 +131,22 @@ const fr: LegalWriter = (c) => ({
       heading: 'Données collectées',
       body: [
       'Naviguer sur le site ne demande aucun compte et ne dépose aucun traceur publicitaire ou de mesure d’audience.',
-      'Lors d’une commande, sont collectés : l’adresse e-mail, le nom et l’adresse de livraison, ainsi que le contenu et le montant de la commande. Les données de carte bancaire sont saisies sur la page de Stripe et ne sont jamais transmises au vendeur.']
+      'Lors d’une commande, sont collectés : l’adresse e-mail, le nom et l’adresse de livraison, ainsi que le contenu et le montant de la commande. Les données de carte bancaire sont saisies sur la page de Stripe et ne sont jamais transmises au vendeur.',
+      'Le formulaire de contact collecte le nom, l’adresse e-mail et le message envoyés, ainsi que la langue et la page du site d’où il est parti.']
 
     },
     {
       heading: 'Pourquoi, et pendant combien de temps',
       body: [
       'Ces données servent à exécuter la commande (préparation, livraison, service après-vente) et à respecter les obligations comptables du vendeur.',
-      'Les données de commande sont conservées dix ans, durée imposée pour les pièces comptables. Elles ne sont ni vendues ni utilisées à des fins publicitaires.']
+      'Les données de commande sont conservées dix ans, durée imposée pour les pièces comptables. Elles ne sont ni vendues ni utilisées à des fins publicitaires.',
+      'Les messages du formulaire de contact servent uniquement à y répondre. Ils sont supprimés au plus tard trois ans après le dernier échange.']
 
     },
     {
       heading: 'Destinataires',
       body: [
-      'Stripe (paiement), Supabase (hébergement de la base des commandes, dans l’Union européenne), le transporteur chargé de la livraison, et GitHub (hébergement du site, qui enregistre des journaux techniques incluant l’adresse IP).']
+      'Stripe (paiement), Supabase (hébergement de la base des commandes et des messages, dans l’Union européenne), Resend (acheminement des messages du formulaire jusqu’à la boîte mail du vendeur), le transporteur chargé de la livraison, et GitHub (hébergement du site, qui enregistre des journaux techniques incluant l’adresse IP).']
 
     },
     {

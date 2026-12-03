@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { OrbitIcon, XIcon } from 'lucide-react';
 import type { SplatWorld } from '../../data/projects';
 import { t } from '../../i18n';
+import { useOverlay } from '../../lib/overlay';
 
 // PlayCanvas only reaches visitors who actually open a world.
 const WorldScene = lazy(() => import('./WorldScene'));
@@ -35,19 +36,7 @@ export function WorldViewer({ world, title, onClose }: WorldViewerProps) {
     }
   }, [world]);
 
-  useEffect(() => {
-    if (!world) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    const { overflow } = document.body.style;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = overflow;
-    };
-  }, [world, onClose]);
+  useOverlay(world !== null, onClose);
 
   return createPortal(
     <AnimatePresence>

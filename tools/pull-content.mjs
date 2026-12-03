@@ -18,10 +18,12 @@
  * and keeps the committed content.json, so the site still runs offline.
  */
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { composeMockup } from './mockup.mjs';
 
 // Both are public by design — the publishable key ships in every page.
 const URL = process.env.SUPABASE_URL ?? 'https://jgxguuviojnwjideytyb.supabase.co';
@@ -61,6 +63,40 @@ async function fetchMedia(key, { optimise = false } = {}) {
 }
 
 const resolve = (ref, options) => (!ref || ref.startsWith('/') ? ref : fetchMedia(ref, options));
+
+/**
+ * A poster's room photo, composed from William's templates (tools/mockup.mjs):
+ * the portrait room for a portrait print, the landscape one otherwise, and
+ * whichever exists if only one does. Named after its inputs, so a changed
+ * template or artwork gets a new file and no browser shows a stale one.
+ */
+async function mockupFor(product, templates) {
+  const { default: sharp } = await import('sharp');
+  const art = join('public', product.image);
+  const { width, height } = await sharp(art).metadata();
+  const wanted = height > width ? 'portrait' : 'landscape';
+  const other = wanted === 'portrait' ? 'landscape' : 'portrait';
+  const template = templates[wanted]?.room ? templates[wanted] : templates[other];
+  if (!template?.room) return undefined;
+
+  const hash = createHash('sha1').
+  update([product.image, template.room, template.lights ?? '', 'v1'].join('|')).
+  digest('hex').
+  slice(0, 8);
+  const sitePath = `/media/mockups/${product.id}-${hash}.webp`;
+  const target = join('public', sitePath);
+  if (!existsSync(target)) {
+    await mkdir(dirname(target), { recursive: true });
+    await composeMockup(
+      art,
+      join('public', template.room),
+      template.lights ? join('public', template.lights) : null,
+      target
+    );
+    console.log(`  mockup ${product.id} (${template === templates[wanted] ? wanted : other} room)`);
+  }
+  return sitePath;
+}
 
 /** "1920 × 1080", read from the file itself, so nobody has to type it. */
 async function measure(sitePath) {
@@ -103,9 +139,24 @@ async function pull() {
     if (s.video) s.video = await resolve(s.video);
   }
 
+  // Room templates, brought down like any other upload, then used up here:
+  // the site only ever sees the finished mock-ups.
+  const templates = {};
+  for (const side of ['portrait', 'landscape']) {
+    const t = site.mockup?.[side];
+    if (t?.room) templates[side] = { room: await resolve(t.room), lights: t.lights ? await resolve(t.lights) : '' };
+  }
+  delete site.mockup;
+
   for (const product of products) {
     product.image = await resolve(product.image);
     product.model = (await resolve(product.model, { optimise: true })) ?? undefined;
+    // One William made himself wins; otherwise prints get one composed.
+    product.mockup = product.mockup ?
+    await resolve(product.mockup) :
+    product.family === 'Poster' ?
+    await mockupFor(product, templates) :
+    undefined;
   }
 
   // Only the fields the site renders: no timestamps, so an unchanged

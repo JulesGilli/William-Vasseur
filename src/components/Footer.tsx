@@ -1,10 +1,12 @@
-import { InstagramIcon, MailIcon, TriangleIcon } from 'lucide-react';
+import { InstagramIcon, MailIcon, SendIcon, TriangleIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { site } from '../data/content';
 import { t } from '../i18n';
 import { legalReady } from '../lib/legal';
+import { useContact } from './ContactDialog';
 
 export function Footer() {
+  const contact = useContact();
   return (
     <footer className="border-t border-line">
       <div className="mx-auto flex max-w-[1400px] flex-col gap-6 px-4 py-8 sm:px-8 md:flex-row md:items-end md:justify-between">
@@ -67,6 +69,14 @@ export function Footer() {
               <MailIcon className="h-4 w-4" aria-hidden="true" />
               {site.contact.email}
             </a>
+            <button
+              type="button"
+              onClick={() => contact()}
+              className="mt-2 inline-flex items-center gap-2 border border-line px-3 py-1.5 text-sm transition-colors hover:border-ink">
+
+              <SendIcon className="h-3.5 w-3.5" aria-hidden="true" />
+              {t.contact.write}
+            </button>
           </div>
         </div>
       </div>

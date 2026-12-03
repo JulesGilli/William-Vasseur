@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { XIcon } from 'lucide-react';
 import type { GalleryImage } from '../data/projects';
 import { t } from '../i18n';
+import { useOverlay } from '../lib/overlay';
 
 interface LightboxProps {
   image: GalleryImage | null;
@@ -23,31 +24,20 @@ export function Lightbox({ image, title, onClose, onPrev, onNext }: LightboxProp
   const closeRef = useRef<HTMLButtonElement>(null);
   const open = image !== null;
 
+  // Opened last, so it is on top: Escape closes the image and leaves a
+  // project pop-up behind it open.
+  useOverlay(open, onClose);
+
   useEffect(() => {
     if (!open) return;
-
-    // Caught on the way down and stopped there: opened from the project
-    // pop-up, Escape must close the image and leave the pop-up behind it.
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        onClose();
-      }
       if (e.key === 'ArrowLeft') onPrev?.();
       if (e.key === 'ArrowRight') onNext?.();
     };
-    window.addEventListener('keydown', onKey, { capture: true });
-
-    // Freeze the page behind, and put focus somewhere useful inside.
-    const { overflow } = document.body.style;
-    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKey);
     closeRef.current?.focus();
-
-    return () => {
-      window.removeEventListener('keydown', onKey, { capture: true });
-      document.body.style.overflow = overflow;
-    };
-  }, [open, onClose, onPrev, onNext]);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open, onPrev, onNext]);
 
   return createPortal(
     <AnimatePresence>
@@ -58,7 +48,7 @@ export function Lightbox({ image, title, onClose, onPrev, onNext }: LightboxProp
         aria-label={`${title} — ${image.label}`}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+        exit={{ opacity: 0, pointerEvents: 'none' }}
         transition={{ duration: reduced ? 0.01 : 0.3 }}
         onClick={onClose}
         // Darkened and blurred: the sheet stays legible underneath as
