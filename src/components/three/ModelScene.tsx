@@ -233,8 +233,7 @@ export default function ModelScene({
       frameloop={active ? 'always' : 'never'}
       dpr={light ? 1 : [1, 1.75]}
       camera={{ fov: 32, position: [0, 0.6, 4.2] }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-      style={{ touchAction: 'pan-y' }}>
+      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}>
 
       <PerformanceMonitor onDecline={() => setLight(true)} />
 

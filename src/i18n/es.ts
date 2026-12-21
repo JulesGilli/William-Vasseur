@@ -81,6 +81,8 @@ const es: Dictionary = {
     resume: 'Reanudar la rotación',
     reset: 'Restablecer la vista',
     hint: 'Arrastra para girar',
+    hold: 'Girar en 3D',
+    release: 'Listo',
     live: 'Modelo en vivo'
   },
   world: {

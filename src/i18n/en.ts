@@ -87,6 +87,8 @@ const en = {
     resume: 'Resume the rotation',
     reset: 'Reset the view',
     hint: 'Drag to turn it',
+    hold: 'Turn the model',
+    release: 'Done',
     live: 'Live model'
   },
   world: {

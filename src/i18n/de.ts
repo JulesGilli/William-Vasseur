@@ -81,6 +81,8 @@ const de: Dictionary = {
     resume: 'Drehung fortsetzen',
     reset: 'Ansicht zurücksetzen',
     hint: 'Ziehen zum Drehen',
+    hold: 'In 3D drehen',
+    release: 'Fertig',
     live: 'Live-Modell'
   },
   world: {

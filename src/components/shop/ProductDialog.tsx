@@ -107,6 +107,8 @@ function Detail({ product, ...picked }: ProductChoice) {
   const shown = design ?? product;
   const room = wantsRoom ? shown.mockup : undefined;
   const available = isInStock(variant);
+  // Asked of the whole product, so switching design never shifts the page.
+  const has3d = Boolean(product.model) || product.designs.some((d) => d.model);
 
   const addToCart = () => {
     if (!add({ productId: product.id, variantId: variant.id, designId: design?.id ?? '' })) return;
@@ -115,7 +117,8 @@ function Detail({ product, ...picked }: ProductChoice) {
   };
 
   return (
-    <div className="grid gap-8 pt-6 lg:grid-cols-2 lg:gap-12">
+    // A 3D view has its buttons above the frame: they need the room.
+    <div className={`grid gap-8 lg:grid-cols-2 lg:gap-12 ${has3d ? 'pt-14' : 'pt-6'}`}>
       <div>
         {shown.model ?
         <ModelViewer

@@ -1,12 +1,15 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { OrbitIcon, PauseIcon, PlayIcon, RotateCcwIcon } from 'lucide-react';
+import { CheckIcon, OrbitIcon, PauseIcon, PlayIcon, Rotate3dIcon, RotateCcwIcon } from 'lucide-react';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useInView } from '../../hooks/useInView';
 import { t } from '../../i18n';
 
 // three.js, fiber and drei all land in this chunk and nowhere else.
 const ModelScene = lazy(() => import('./ModelScene'));
+
+/** A phone or a tablet: the finger is how this visitor points. */
+const byFinger = window.matchMedia('(pointer: coarse)').matches;
 
 interface ModelViewerProps {
   url: string;
@@ -45,6 +48,11 @@ export function ModelViewer({
   const [spinning, setSpinning] = useState(true);
   const [resetKey, setResetKey] = useState(0);
   const [touched, setTouched] = useState(false);
+  // Whether a finger turns the model. Off until asked for: on a phone the
+  // model fills the width, and a swipe over it has to scroll the page.
+  const [held, setHeld] = useState(false);
+  // A computer with a touchscreen counts from the first time it is touched.
+  const [finger, setFinger] = useState(byFinger);
 
   const onReady = useCallback(() => setReady(true), []);
 
@@ -61,6 +69,33 @@ export function ModelViewer({
     el.addEventListener('wheel', swallow, { capture: true });
     return () => el.removeEventListener('wheel', swallow, { capture: true });
   }, []);
+
+  // The same for a finger, until the visitor asks to turn the model. Only
+  // touches are held back: a mouse drags it straight away, as before.
+  useEffect(() => {
+    const el = stage.current;
+    if (!el || held) return;
+    const swallow = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch') return;
+      e.stopPropagation();
+      setFinger(true);
+    };
+    el.addEventListener('pointerdown', swallow, { capture: true });
+    return () => el.removeEventListener('pointerdown', swallow, { capture: true });
+  }, [held]);
+
+  // Touching the page anywhere else lets go of the model, so nobody has to
+  // remember to switch it back off.
+  useEffect(() => {
+    if (!held) return;
+    const release = (e: PointerEvent) => {
+      if (ref.current?.contains(e.target as Node)) return;
+      setHeld(false);
+      setSpinning(true);
+    };
+    document.addEventListener('pointerdown', release, { capture: true });
+    return () => document.removeEventListener('pointerdown', release, { capture: true });
+  }, [held, ref]);
 
   return (
     <figure ref={ref} className={`group relative ${className}`}>
@@ -86,7 +121,9 @@ export function ModelViewer({
             over whatever sits alongside. */}
         <div
           ref={stage}
-          className="absolute z-10"
+          // The controls claim every touch on the canvas for themselves with an
+          // inline touch-action; until held, that is overruled.
+          className={`absolute z-10 ${held ? '' : '[&_*]:![touch-action:auto]'}`}
           style={{ top: `-${bleed}`, right: `-${bleed}`, bottom: `-${bleed}`, left: `-${bleed}` }}
           // Taking hold of the model hands control over: stop spinning it.
           onPointerDown={() => {
@@ -165,6 +202,26 @@ export function ModelViewer({
           // Above the frame's top-right corner, clear of the mesh.
           className="absolute -top-9 right-0 z-30 flex gap-1">
 
+          {/* With a finger, turning the model is something to switch on. The
+              button is drawn as tall as its neighbours but taken from 44px. */}
+          {finger ?
+          <button
+            type="button"
+            aria-pressed={held}
+            onClick={() => {
+              setHeld(!held);
+              setSpinning(held);
+            }}
+            className={`relative flex h-7 items-center gap-2 whitespace-nowrap border px-3 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors before:absolute before:inset-x-0 before:-inset-y-2 ${
+            held ? 'border-ink bg-ink text-bg' : 'border-ink bg-bg/80 text-ink backdrop-blur-sm'}`
+            }>
+
+              {held ?
+            <CheckIcon className="h-3.5 w-3.5" aria-hidden="true" /> :
+            <Rotate3dIcon className="h-3.5 w-3.5" aria-hidden="true" />}
+              {held ? t.viewer.release : t.viewer.hold}
+            </button> :
+          null}
           <button
             type="button"
             onClick={() => setSpinning((v) => !v)}
@@ -188,7 +245,7 @@ export function ModelViewer({
 
         {/* Nudge the visitor once, then get out of the way for good. */}
         <AnimatePresence>
-          {ready && !touched ?
+          {ready && !touched && !finger ?
           <motion.span
             key="hint"
             // The -50% centring lives in the motion transform, not a Tailwind
