@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRightIcon, ShoppingBagIcon, XIcon } from 'lucide-react';
 import { ModelViewer } from './three/ModelViewer';
 import { Lightbox } from './Lightbox';
+import { VideoPlayer } from './VideoPlayer';
 import type { GalleryImage, Project } from '../data/projects';
 import { t } from '../i18n';
 import { useOverlay } from '../lib/overlay';
@@ -33,7 +34,7 @@ export function ProjectDialog({ project, onClose }: ProjectDialogProps) {
   const pictures: GalleryImage[] = project ?
   [
   ...(project.model ? [] : project.gallery ?? [{ src: project.image, label: t.projects.still, size: project.spec }]),
-  ...(project.stages ?? []).map((stage) => ({ src: stage.image, label: stage.label, size: '' }))] :
+  ...(project.stages ?? []).filter((stage) => !stage.video).map((stage) => ({ src: stage.image, label: stage.label, size: '' }))] :
 
   [];
   const enlarge = (src: string) => setZoomed(pictures.findIndex((p) => p.src === src));
@@ -103,6 +104,30 @@ export function ProjectDialog({ project, onClose }: ProjectDialogProps) {
               <Work project={project} onEnlarge={enlarge} />
             </section>
 
+            {project.videos?.length ?
+          <section className="pt-12" aria-labelledby="dialog-videos">
+                <SectionLabel id="dialog-videos">{t.projects.videos}</SectionLabel>
+                <div className={`mt-5 grid items-start gap-5 ${project.videos.length > 1 ? 'md:grid-cols-2' : ''}`}>
+                  {project.videos.map((video) =>
+              <figure key={video.src} className="border border-line bg-surface/40">
+                      <VideoPlayer
+                  src={video.src}
+                  poster={video.poster}
+                  label={video.label ? `${project.title} — ${video.label}` : project.title}
+                  size={video.size}
+                  className="max-h-[75vh]" />
+
+                      {video.label ?
+                <figcaption className="border-t border-line px-3 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+                          {video.label}
+                        </figcaption> :
+                null}
+                    </figure>
+              )}
+                </div>
+              </section> :
+          null}
+
             {project.stages?.length ?
           <section className="pt-12" aria-labelledby="dialog-process">
                 <SectionLabel id="dialog-process">{t.projects.how}</SectionLabel>
@@ -114,7 +139,17 @@ export function ProjectDialog({ project, onClose }: ProjectDialogProps) {
                 key={stage.index}
                 className="grid gap-5 border-t border-line pt-5 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:gap-8">
 
-                      <button
+                      {stage.video ?
+                <div className="border border-line bg-surface/40">
+                          <VideoPlayer
+                    src={stage.video}
+                    poster={stage.image}
+                    label={`${project.title} — ${stage.label}`}
+                    className="aspect-[16/10]" />
+
+                        </div> :
+
+                <button
                   type="button"
                   onClick={() => enlarge(stage.image)}
                   aria-label={t.gallery.enlarge(project.title, stage.label)}
@@ -126,7 +161,8 @@ export function ProjectDialog({ project, onClose }: ProjectDialogProps) {
                     loading="lazy"
                     className="aspect-[16/10] w-full object-contain p-3" />
 
-                      </button>
+                        </button>
+                }
                       <div>
                         <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
                           {stage.index} — {stage.tool}

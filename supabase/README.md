@@ -126,6 +126,16 @@ The editor sends pictures as WebP to spare the Free plan's 1 GB of storage, and
 `tools/pull-content.mjs` converts whatever PNG or JPEG remains. The deploy
 workflow caches `public/media`, so a publish downloads only what is new.
 
+### Videos
+
+`projects.videos`, and an optional `video` on a project's stage, play in the
+project's pop-up. `tools/video.mjs` turns each upload into a 1080p H.264 MP4 at
+publish time and takes a cover from it; the page loads the cover only, and the
+film when the visitor presses play. It needs ffmpeg, which the deploy installs
+by itself when there is a new video to convert. A file it cannot read is left
+out, with a warning on the workflow run. The home page's timelapse is separate:
+it is served exactly as uploaded, because it is scrubbed by the scroll.
+
 ## What it costs
 
 Stripe has no monthly fee; it takes a cut per sale. Supabase stays on the

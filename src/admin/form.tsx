@@ -42,8 +42,11 @@ export type FieldSpec =
 {kind: 'checkbox';key: string;label: string;hint?: string;} |
 /** A colour, or none: empty until one is picked. */
 {kind: 'color';key: string;label: string;hint?: string;} |
-/** `greenScreen` is for the room templates: kept exactly as sent, once pure green is found in them. */
-{kind: 'media';key: string;label: string;accept: 'image' | 'model' | 'video';folder: string;hint?: string;optional?: boolean;greenScreen?: 'required' | 'light';} |
+/**
+ * A `video` goes on the site as sent, a `film` is converted at publish time.
+ * `greenScreen` is for the room templates: kept exactly as sent, once pure green is found in them.
+ */
+{kind: 'media';key: string;label: string;accept: 'image' | 'model' | 'video' | 'film';folder: string;hint?: string;optional?: boolean;greenScreen?: 'required' | 'light';} |
 {kind: 'group';key: string;label: string;fields: FieldSpec[];} |
 {
   kind: 'list';
@@ -375,7 +378,8 @@ export function previewUrl(ref: string): string {
 const ACCEPT = {
   image: 'image/webp,image/png,image/jpeg',
   model: '.glb,model/gltf-binary',
-  video: 'video/mp4'
+  video: 'video/mp4',
+  film: 'video/mp4,video/quicktime,video/webm,.mov'
 };
 
 /** An image's pixels, on a canvas. */
@@ -448,7 +452,11 @@ function MediaField({
     // Mirrors the bucket's own 50MB limit, so the refusal is explained here
     // rather than arriving as a bare error after a long upload.
     if (file.size > 50 * 1024 * 1024) {
-      setStatus('Fichier trop lourd : 50 Mo maximum.');
+      setStatus(
+        spec.accept === 'film' || spec.accept === 'video' ?
+        'Vidéo trop lourde : 50 Mo maximum. Réexporte-la en MP4 (H.264), 1080p, ou raccourcis-la.' :
+        'Fichier trop lourd : 50 Mo maximum.'
+      );
       return;
     }
     setStatus(`Envoi de ${file.name}…`);
@@ -461,6 +469,8 @@ function MediaField({
       setStatus(
         spec.accept === 'model' ?
         'Envoyé. Il sera optimisé à la prochaine publication.' :
+        spec.accept === 'film' ?
+        'Envoyée. Elle sera convertie à la prochaine publication, qui prendra quelques minutes de plus.' :
         'Envoyé. Visible sur le site à la prochaine publication.'
       );
     } catch (error) {
@@ -476,6 +486,15 @@ function MediaField({
       <div className="mt-1.5 flex flex-wrap items-center gap-3 border border-line bg-surface/40 p-3">
         {value && spec.accept === 'image' ?
         <img src={previewUrl(value)} alt="" className="h-20 w-28 border border-line object-contain" /> :
+        null}
+        {value && spec.accept === 'film' ?
+        <video
+          src={previewUrl(value)}
+          controls
+          muted
+          playsInline
+          preload="metadata"
+          className="h-28 w-48 border border-line object-contain" /> :
         null}
         <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-muted">
           {value ? name : 'Aucun fichier'}

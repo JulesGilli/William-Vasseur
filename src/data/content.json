@@ -36,6 +36,7 @@
       ],
       "shop_poster": null,
       "shop_figurine": null,
+      "videos": [],
       "_i18n": {}
     },
     {
@@ -167,6 +168,7 @@
       ],
       "shop_poster": "navana-print",
       "shop_figurine": null,
+      "videos": [],
       "_i18n": {
         "de": {
           "spec": "Standbild · 1920 × 1080",
@@ -248,6 +250,7 @@
       "stages": [],
       "shop_poster": null,
       "shop_figurine": null,
+      "videos": [],
       "_i18n": {
         "fr": {
           "spec": "Solaryn - Rendu horizontal",
@@ -337,6 +340,7 @@
       ],
       "shop_poster": "navana-desert-print",
       "shop_figurine": null,
+      "videos": [],
       "_i18n": {
         "de": {
           "spec": "Standbild · 1080 × 1920",
@@ -412,6 +416,7 @@
       ],
       "shop_poster": null,
       "shop_figurine": null,
+      "videos": [],
       "_i18n": {
         "fr": {
           "spec": "1080*1920",
@@ -459,6 +464,7 @@
       ],
       "shop_poster": null,
       "shop_figurine": null,
+      "videos": [],
       "_i18n": {
         "fr": {
           "title": "Nuit sur Navana"
@@ -538,6 +544,7 @@
       ],
       "shop_poster": null,
       "shop_figurine": null,
+      "videos": [],
       "_i18n": {
         "fr": {
           "title": "Portes",
@@ -585,6 +592,7 @@
       ],
       "shop_poster": null,
       "shop_figurine": null,
+      "videos": [],
       "_i18n": {
         "fr": {
           "title": "Forêt Mononoké"
@@ -1059,6 +1067,7 @@
           "leadTime": "Imprimé à la commande · expédié sous 5 à 7 jours"
         }
       },
+      "designs": [],
       "variants": [
         {
           "id": "a3",
@@ -1119,6 +1128,7 @@
           "leadTime": "Produit en petites séries · expédié sous 2 à 3 semaines"
         }
       },
+      "designs": [],
       "variants": [
         {
           "id": "12cm",
@@ -1178,6 +1188,7 @@
           "leadTime": "Fabriqué à la commande · expédié sous 4 à 6 semaines"
         }
       },
+      "designs": [],
       "variants": [
         {
           "id": "standard",
@@ -1248,6 +1259,7 @@
           "leadTime": "Imprimé à la commande · expédié sous 5 à 7 jours"
         }
       },
+      "designs": [],
       "variants": [
         {
           "id": "a3",
@@ -1307,6 +1319,7 @@
           "leadTime": "Imprimé à la commande · expédié sous 5 à 7 jours"
         }
       },
+      "designs": [],
       "variants": [
         {
           "id": "a3",

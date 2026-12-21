@@ -27,6 +27,15 @@ export interface StageRecord {
   tool: string;
   caption: string;
   image: string;
+  video?: string | null;
+}
+
+export interface VideoRecord {
+  src: string;
+  poster: string;
+  label: string;
+  /** Read from the video at publish time. */
+  size: string;
 }
 
 export interface ProjectRecord {
@@ -41,6 +50,7 @@ export interface ProjectRecord {
   poster: string;
   model: string | null;
   renders: RenderRecord[];
+  videos: VideoRecord[];
   stages: StageRecord[];
   shop_poster: string | null;
   shop_figurine: string | null;

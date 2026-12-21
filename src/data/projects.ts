@@ -15,6 +15,15 @@ export interface ProcessStage {
   tool: string;
   caption: string;
   image: string;
+  /** Played in place of the image, which becomes its cover. */
+  video?: string;
+}
+
+export interface ProjectVideo {
+  src: string;
+  poster: string;
+  label: string;
+  size: string;
 }
 
 /**
@@ -51,6 +60,8 @@ export interface Project {
   shop?: {poster?: string;figurine?: string;};
   /** Finished artwork, browsable and downloadable in place of a 3D viewer. */
   gallery?: GalleryImage[];
+  /** Played from the pop-up. */
+  videos?: ProjectVideo[];
   /**
    * Gaussian splat of the scene, opened full-screen from the project. The
    * button only appears on pieces that have one.
@@ -127,7 +138,12 @@ export const projects: Project[] = content.projects.map((p) => ({
   // Empty lists stay undefined: the sheet treats "no renders" and "no stages"
   // as reasons to fall back, not as things to draw empty.
   gallery: p.renders.length ? p.renders.map((r) => ({ ...r, src: asset(r.src) })) : undefined,
-  stages: p.stages.length ? p.stages.map((s) => ({ ...s, image: asset(s.image) })) : undefined,
+  videos: p.videos.length ?
+  p.videos.map((v) => ({ ...v, src: asset(v.src), poster: asset(v.poster) })) :
+  undefined,
+  stages: p.stages.length ?
+  p.stages.map((s) => ({ ...s, image: asset(s.image), video: s.video ? asset(s.video) : undefined })) :
+  undefined,
   shop: p.shop_poster || p.shop_figurine ?
   { poster: p.shop_poster ?? undefined, figurine: p.shop_figurine ?? undefined } :
   undefined,

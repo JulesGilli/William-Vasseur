@@ -65,6 +65,8 @@ const en = {
     empty: 'No project in this category yet.',
     still: 'Still',
     finished: 'Finished work',
+    videos: 'Videos',
+    play: (label: string) => `Play the video: ${label}`,
     how: 'How it was made',
     shipped: 'Prints, figurines and dioramas, shipped from Toulouse',
     shopPoster: 'Shop this poster',

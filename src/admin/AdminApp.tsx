@@ -14,7 +14,7 @@ import { EDIT_LANGS, EditLangContext, type EditLang } from './form';
 
 const SECTIONS = [
 { id: 'home', label: 'Accueil', hint: 'Textes et pièce de la page d’accueil', Component: HomeSection },
-{ id: 'projects', label: 'Projets', hint: 'Rendus, étapes, modèles 3D', Component: ProjectsSection },
+{ id: 'projects', label: 'Projets', hint: 'Rendus, vidéos, étapes, 3D', Component: ProjectsSection },
 { id: 'shop', label: 'Boutique', hint: 'Produits, prix, stock', Component: ShopSection },
 { id: 'orders', label: 'Commandes', hint: 'Ce qui a été acheté', Component: OrdersSection },
 { id: 'messages', label: 'Messages', hint: 'Le formulaire de contact', Component: MessagesSection },

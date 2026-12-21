@@ -59,6 +59,8 @@ const fr: Dictionary = {
     empty: 'Aucun projet dans cette catégorie pour l’instant.',
     still: 'Image',
     finished: 'Œuvre finie',
+    videos: 'Vidéos',
+    play: (label) => `Lire la vidéo : ${label}`,
     how: 'Comment elle a été faite',
     shipped: 'Tirages, figurines et dioramas, expédiés depuis Toulouse',
     shopPoster: 'Acheter ce poster',

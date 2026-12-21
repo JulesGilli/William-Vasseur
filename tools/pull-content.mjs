@@ -4,7 +4,8 @@
  * Runs before every build. Fetches what William has published — projects and
  * the home page's text — writes it to src/data/content.json, and brings every
  * uploaded file the content mentions into public/media/. Raw exports are made
- * fit for the web on the way: 3D by tools/optimise-model.mjs, pictures as WebP.
+ * fit for the web on the way: 3D by tools/optimise-model.mjs, pictures as WebP,
+ * a project's videos by tools/video.mjs.
  *
  * The site never talks to the database at runtime: it is built from this
  * file, so it stays static, fast, and up while the database sleeps.
@@ -22,11 +23,12 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import sharp from 'sharp';
 import { composeMockup, fitness, readRoom } from './mockup.mjs';
+import { coverFrom, ensureFfmpeg, prepareVideo } from './video.mjs';
 
 // Both are public by design — the publishable key ships in every page.
 const URL = process.env.SUPABASE_URL ?? 'https://jgxguuviojnwjideytyb.supabase.co';
@@ -94,6 +96,48 @@ const resolve = (ref, options) => {
   if (!fetched.has(ref)) fetched.set(ref, fetchMedia(ref, options));
   return fetched.get(ref);
 };
+
+/** One conversion at a time: each already uses every core there is. */
+let converting = Promise.resolve();
+
+/**
+ * A project's video, ready to stream, and a cover taken from it. Null when the
+ * file cannot be read: one bad export must not hold back the whole publish.
+ */
+function resolveVideo(ref, title) {
+  const base = `/media/${ref.replace(/\.\w+$/, '')}`;
+  const video = { src: `${base}.web.mp4`, cover: `${base}.cover.webp` };
+  const file = onSite(video.src);
+  const cover = onSite(video.cover);
+
+  const job = converting.then(async () => {
+    if (existsSync(file) && existsSync(cover)) return video;
+    ensureFfmpeg();
+    const res = await fetch(`${URL}/storage/v1/object/public/media/${encodeURI(ref)}`);
+    if (!res.ok) throw new Error(`media "${ref}" → HTTP ${res.status}`);
+    const raw = join(tmpdir(), `raw-${process.pid}-${ref.replace(/[^\w.-]/g, '_')}`);
+    const half = `${raw}.half.mp4`;
+    await writeFile(raw, Buffer.from(await res.arrayBuffer()));
+    await mkdir(dirname(file), { recursive: true });
+    try {
+      // Finished elsewhere, then copied in: a build cut short must not leave
+      // half a video for the next one to take as done.
+      const { asIs } = await prepareVideo(raw, half);
+      await coverFrom(half, cover);
+      await copyFile(half, `${file}.part`);
+      await rename(`${file}.part`, file);
+      console.log(`  video  ${ref}${asIs ? '' : ' (converted)'}`);
+      return video;
+    } catch (error) {
+      console.warn(`::warning::video "${ref}" left out of "${title}": ${String(error.message).slice(0, 300)}`);
+      return null;
+    } finally {
+      await Promise.all([raw, half].map((path) => rm(path, { force: true })));
+    }
+  });
+  converting = job.catch(() => {});
+  return job;
+}
 
 /** Names a made file after what it was made from, so a change makes a new one. */
 const hashOf = (...parts) => createHash('sha1').update(parts.join('|')).digest('hex').slice(0, 8);
@@ -184,7 +228,25 @@ async function pull() {
       r.src = await resolve(r.src);
       if (!r.size) r.size = await measure(r.src);
     }
-    for (const s of p.stages) s.image = await resolve(s.image);
+    const videos = await Promise.all((p.videos ?? []).map(async ({ src, poster, ...rest }) => {
+      const video = await resolveVideo(src, p.title);
+      if (!video) return null;
+      return {
+        ...rest,
+        src: video.src,
+        poster: poster ? await resolve(poster) : video.cover,
+        size: await measure(video.cover)
+      };
+    }));
+    p.videos = videos.filter(Boolean);
+    for (const s of p.stages) {
+      s.image = await resolve(s.image);
+      if (s.video) {
+        const video = await resolveVideo(s.video, p.title);
+        s.video = video?.src ?? null;
+        s.image ||= video?.cover;
+      }
+    }
     // "Buy this poster" goes once the poster has left the shop.
     for (const link of ['shop_poster', 'shop_figurine']) {
       if (!products.some((product) => product.id === p[link])) p[link] = null;

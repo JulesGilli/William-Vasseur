@@ -59,6 +59,8 @@ const de: Dictionary = {
     empty: 'Noch kein Projekt in dieser Kategorie.',
     still: 'Standbild',
     finished: 'Fertiges Werk',
+    videos: 'Videos',
+    play: (label) => `Video abspielen: ${label}`,
     how: 'Wie es entstanden ist',
     shipped: 'Drucke, Figuren und Dioramen, Versand aus Toulouse',
     shopPoster: 'Dieses Poster kaufen',

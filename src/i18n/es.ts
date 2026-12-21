@@ -59,6 +59,8 @@ const es: Dictionary = {
     empty: 'Todavía no hay proyectos en esta categoría.',
     still: 'Imagen',
     finished: 'Obra terminada',
+    videos: 'Vídeos',
+    play: (label) => `Reproducir el vídeo: ${label}`,
     how: 'Cómo se hizo',
     shipped: 'Láminas, figuras y dioramas, enviados desde Toulouse',
     shopPoster: 'Comprar este póster',

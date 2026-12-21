@@ -73,6 +73,34 @@ function fieldsFor(products: ProductOption[]): FieldSpec[] {
   },
   {
     kind: 'list',
+    key: 'videos',
+    label: 'Vidéos (facultatif)',
+    hint: 'Dans le pop-up du projet, sous les rendus. Elles ne se chargent que si le visiteur clique sur lecture : elles ne ralentissent pas le site.',
+    item: [
+    {
+      kind: 'media',
+      key: 'src',
+      label: 'Vidéo',
+      accept: 'film',
+      folder: 'videos',
+      hint: '.mp4, .mov ou .webm, 50 Mo maximum. Convertie en 1080p à la publication, avec le son.'
+    },
+    { kind: 'text', key: 'label', label: 'Nom', hint: 'Ex. « Turntable », « Fly-through ».' },
+    {
+      kind: 'media',
+      key: 'poster',
+      label: 'Image de couverture (facultatif)',
+      accept: 'image',
+      folder: 'videos',
+      optional: true,
+      hint: 'Sans image, une image de la vidéo est prise automatiquement.'
+    }],
+
+    itemTitle: (v, i) => String(v.label || `Vidéo ${i + 1}`),
+    newItem: () => ({ src: '', label: '', poster: null })
+  },
+  {
+    kind: 'list',
     key: 'stages',
     label: 'Étapes du process',
     hint: 'Dans l’ordre où tu les as faites : la numérotation suit.',
@@ -80,7 +108,16 @@ function fieldsFor(products: ProductOption[]): FieldSpec[] {
     { kind: 'text', key: 'label', label: 'Étape', hint: 'Ex. « Blockout ».' },
     { kind: 'text', key: 'tool', label: 'Outil', hint: 'Ex. « Blender · solid view ».' },
     { kind: 'textarea', key: 'caption', label: 'Légende', rows: 3 },
-    { kind: 'media', key: 'image', label: 'Image', accept: 'image', folder: 'process' }],
+    { kind: 'media', key: 'image', label: 'Image', accept: 'image', folder: 'process' },
+    {
+      kind: 'media',
+      key: 'video',
+      label: 'Vidéo (facultatif)',
+      accept: 'film',
+      folder: 'videos',
+      optional: true,
+      hint: 'Remplace l’image de cette étape, qui devient sa couverture. Idéal pour un timelapse.'
+    }],
 
     itemTitle: (v, i) => `${String(i + 1).padStart(2, '0')} — ${v.label || 'Nouvelle étape'}`,
     newItem: () => ({ label: '', tool: '', caption: '', image: '' })
@@ -144,6 +181,7 @@ export function ProjectsSection() {
     poster: '',
     model: null,
     renders: [],
+    videos: [],
     stages: [],
     shop_poster: '',
     shop_figurine: '',
@@ -276,6 +314,8 @@ function ProjectEditor({
     const record = {
       ...texts,
       i18n: _i18n ?? {},
+      // An entry added and left without its file is not a video.
+      videos: ((v.videos as Value[]) ?? []).filter((video) => video.src),
       // Numbering follows the order of the list, so it can never drift.
       stages: ((v.stages as Value[]) ?? []).map((s, i) => ({ ...s, index: String(i + 1).padStart(2, '0') })),
       shop_poster: v.shop_poster || null,
