@@ -40,7 +40,10 @@ export type FieldSpec =
 {kind: 'paragraphs';key: string;label: string;hint?: string;} |
 {kind: 'select';key: string;label: string;options: {value: string;label: string;}[];hint?: string;} |
 {kind: 'checkbox';key: string;label: string;hint?: string;} |
-{kind: 'media';key: string;label: string;accept: 'image' | 'model' | 'video';folder: string;hint?: string;optional?: boolean;} |
+/** A colour, or none: empty until one is picked. */
+{kind: 'color';key: string;label: string;hint?: string;} |
+/** `greenScreen` is for the room templates: kept exactly as sent, once pure green is found in them. */
+{kind: 'media';key: string;label: string;accept: 'image' | 'model' | 'video';folder: string;hint?: string;optional?: boolean;greenScreen?: 'required' | 'light';} |
 {kind: 'group';key: string;label: string;fields: FieldSpec[];} |
 {
   kind: 'list';
@@ -212,6 +215,9 @@ function Field({
           </span>
         </label>);
 
+    case 'color':
+      return <ColorField label={spec.label} hint={spec.hint} value={String(value ?? '')} onChange={onChange} />;
+
     case 'media':
       return <MediaField spec={spec} value={(value as string | null) ?? ''} onChange={onChange} />;
     case 'group':
@@ -224,6 +230,52 @@ function Field({
     case 'list':
       return <ListField spec={spec} value={(value as Value[]) ?? []} onChange={onChange} />;
   }
+}
+
+function ColorField({
+  label,
+  hint,
+  value,
+  onChange
+
+
+
+
+}: {label: string;hint?: string;value: string;onChange: (v: string) => void;}) {
+  return (
+    <div>
+      <Label text={label} hint={hint} />
+      <div className="mt-1.5 flex flex-wrap items-center gap-3">
+        {value ?
+        <>
+            <input
+            type="color"
+            aria-label={label}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            className="h-9 w-14 cursor-pointer border border-line bg-transparent p-1" />
+
+            <span className="font-mono text-[11px] uppercase text-muted">{value}</span>
+            <button
+            type="button"
+            onClick={() => onChange('')}
+            className="border border-line px-3 py-1.5 text-sm text-muted transition-colors hover:border-ink hover:text-ink">
+
+              Retirer
+            </button>
+          </> :
+
+        <button
+          type="button"
+          onClick={() => onChange('#808080')}
+          className="border border-line px-3 py-1.5 text-sm transition-colors hover:border-ink">
+
+            Choisir une couleur
+          </button>
+        }
+      </div>
+    </div>);
+
 }
 
 function ListField({
@@ -326,6 +378,46 @@ const ACCEPT = {
   video: 'video/mp4'
 };
 
+/** An image's pixels, on a canvas. */
+async function draw(file: File): Promise<HTMLCanvasElement> {
+  const bitmap = await createImageBitmap(file);
+  const canvas = document.createElement('canvas');
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  canvas.getContext('2d', { willReadFrequently: true })!.drawImage(bitmap, 0, 0);
+  bitmap.close();
+  return canvas;
+}
+
+/**
+ * A render out of Blender or Unreal is a PNG of up to 14 MB, and storage is
+ * limited to 1 GB in all. Sent as WebP at the same dimensions, it takes a
+ * fraction of that and looks the same. Whatever goes wrong — a browser that
+ * cannot write WebP, a picture too large for a canvas — the file goes as is.
+ */
+async function lighten(file: File): Promise<File> {
+  if (!/^image\/(png|jpeg)$/.test(file.type) || file.size < 300 * 1024) return file;
+  try {
+    const canvas = await draw(file);
+    const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/webp', 0.96));
+    if (!blob || blob.type !== 'image/webp' || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.\w+$/, '.webp'), { type: 'image/webp' });
+  } catch {
+    return file;
+  }
+}
+
+/** Whether a room template has its frame filled in, by the rule tools/mockup.mjs keys on. */
+async function hasGreen(file: File): Promise<boolean> {
+  const canvas = await draw(file);
+  const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
+  let green = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 1] - Math.max(data[i], data[i + 2]) > 100) green++;
+  }
+  return green > data.length / 4 / 200;
+}
+
 /**
  * Uploads straight to the media bucket under a fresh, unique key, so a new
  * file never overwrites one the live site is still using — the old one stays
@@ -361,7 +453,11 @@ function MediaField({
     }
     setStatus(`Envoi de ${file.name}…`);
     try {
-      onChange(await upload(file, spec.folder));
+      if (spec.greenScreen === 'required' && !(await hasGreen(file))) {
+        setStatus('Pas de vert pur dans cette image : peins l’intérieur du cadre en #00FF00, puis renvoie-la.');
+        return;
+      }
+      onChange(await upload(spec.greenScreen ? file : await lighten(file), spec.folder));
       setStatus(
         spec.accept === 'model' ?
         'Envoyé. Il sera optimisé à la prochaine publication.' :

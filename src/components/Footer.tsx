@@ -29,7 +29,9 @@ export function Footer() {
           null}
         </div>
 
-        <div className="flex flex-wrap items-end gap-8">
+        {/* Lined up from the top: both headings on one line, both first rows
+            under them, whatever else a column holds below. */}
+        <div className="flex flex-wrap items-start gap-8">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
               {t.footer.social}
@@ -62,9 +64,8 @@ export function Footer() {
             </p>
             <a
               href={`mailto:${site.contact.email}`}
-              // mt-2 like the icon row beside it: these two rows are the same height,
-              // so matching the gap is what puts CONTACT and SOCIAL MEDIA on one line.
-              className="mt-2 flex items-center gap-2 text-sm transition-opacity hover:opacity-70">
+              // As tall as the icon row beside it, at the same distance below its heading.
+              className="mt-2 flex h-5 items-center gap-2 text-sm transition-opacity hover:opacity-70">
               
               <MailIcon className="h-4 w-4" aria-hidden="true" />
               {site.contact.email}
@@ -72,7 +73,7 @@ export function Footer() {
             <button
               type="button"
               onClick={() => contact()}
-              className="mt-2 inline-flex items-center gap-2 border border-line px-3 py-1.5 text-sm transition-colors hover:border-ink">
+              className="mt-3 inline-flex items-center gap-2 border border-line px-3 py-1.5 text-sm transition-colors hover:border-ink">
 
               <SendIcon className="h-3.5 w-3.5" aria-hidden="true" />
               {t.contact.write}

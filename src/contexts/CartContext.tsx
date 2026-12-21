@@ -8,9 +8,12 @@ import React, {
 'react';
 import { shopApi } from '../lib/shop/api';
 import {
+  designOf,
   lineKey,
   shipCountries,
   shippingFor,
+  unitsInCart,
+  type CartItem,
   type CartLine,
   type CartTotals,
   type Product,
@@ -48,9 +51,10 @@ interface CartContextValue {
   isOpen: boolean;
   open: () => void;
   close: () => void;
-  add: (productId: string, variantId: string, quantity?: number) => void;
-  setQuantity: (productId: string, variantId: string, quantity: number) => void;
-  remove: (productId: string, variantId: string) => void;
+  /** Opens the cart. False when what is left in stock is all in it already. */
+  add: (item: CartItem, quantity?: number) => boolean;
+  setQuantity: (item: CartItem, quantity: number) => void;
+  remove: (item: CartItem) => void;
   clear: () => void;
 }
 
@@ -64,16 +68,54 @@ function readStored(): CartLine[] {
     if (!Array.isArray(parsed)) return [];
     // Anything malformed is dropped rather than trusted: this survived a page
     // reload, and the catalogue may have changed underneath it since.
-    return parsed.filter(
+    return parsed.
+    filter(
       (l): l is CartLine =>
       typeof l?.productId === 'string' &&
       typeof l?.variantId === 'string' &&
       Number.isFinite(l?.quantity) &&
       l.quantity > 0
-    );
+    ).
+    map(({ productId, variantId, designId, quantity }) => ({
+      productId,
+      variantId,
+      // Missing from carts saved before pieces came in several designs.
+      designId: typeof designId === 'string' ? designId : '',
+      quantity
+    }));
   } catch {
     return [];
   }
+}
+
+/**
+ * Joins lines back to what they stand for. One whose piece, format or design
+ * has since disappeared is left out, instead of crashing the drawer.
+ */
+function resolve(raw: CartLine[], products: Product[]): ResolvedCartLine[] {
+  return raw.flatMap((line) => {
+    const product = products.find((p) => p.id === line.productId);
+    const variant = product?.variants.find((v) => v.id === line.variantId);
+    const design = product ? designOf(product, line.designId) : undefined;
+    if (!product || !variant || design === undefined) return [];
+    return [{ ...line, product, variant, design, lineTotalCents: variant.priceCents * line.quantity }];
+  });
+}
+
+/**
+ * Writes the design into lines saved before their piece had any, so one pick
+ * is one line, whether it was made before or since.
+ */
+function settle(raw: CartLine[], products: Product[]): CartLine[] {
+  const out = new Map<string, CartLine>();
+  for (const line of raw) {
+    const product = products.find((p) => p.id === line.productId);
+    const design = product ? designOf(product, line.designId) : undefined;
+    const settled = design === undefined ? line : { ...line, designId: design?.id ?? '' };
+    const same = out.get(lineKey(settled));
+    out.set(lineKey(settled), same ? { ...same, quantity: same.quantity + line.quantity } : settled);
+  }
+  return [...out.values()];
 }
 
 export function CartProvider({ children }: {children: React.ReactNode;}) {
@@ -115,7 +157,9 @@ export function CartProvider({ children }: {children: React.ReactNode;}) {
     shopApi.
     listProducts().
     then((list) => {
-      if (alive) setProducts(list);
+      if (!alive) return;
+      setProducts(list);
+      setRaw((prev) => settle(prev, list));
     }).
     catch((e: unknown) => {
       if (alive) setError(e instanceof Error ? e.message : t.store.unavailable);
@@ -137,23 +181,7 @@ export function CartProvider({ children }: {children: React.ReactNode;}) {
     }
   }, [raw]);
 
-  // Joining here means a line whose product or variant has since disappeared
-  // simply stops rendering, instead of crashing the drawer.
-  const lines = useMemo<ResolvedCartLine[]>(() => {
-    return raw.
-    map((line) => {
-      const product = products.find((p) => p.id === line.productId);
-      const variant = product?.variants.find((v) => v.id === line.variantId);
-      if (!product || !variant) return null;
-      return {
-        ...line,
-        product,
-        variant,
-        lineTotalCents: variant.priceCents * line.quantity,
-      };
-    }).
-    filter((l): l is ResolvedCartLine => l !== null);
-  }, [raw, products]);
+  const lines = useMemo(() => resolve(raw, products), [raw, products]);
 
   const totals = useMemo<CartTotals>(() => {
     const subtotalCents = lines.reduce((n, l) => n + l.lineTotalCents, 0);
@@ -168,36 +196,36 @@ export function CartProvider({ children }: {children: React.ReactNode;}) {
   }, [lines, shipping, country]);
 
   const add = useCallback(
-    (productId: string, variantId: string, quantity = 1) => {
-      setRaw((prev) => {
-        const key = lineKey({ productId, variantId, quantity });
-        const existing = prev.find((l) => lineKey(l) === key);
-        if (existing) {
-          return prev.map((l) =>
-          lineKey(l) === key ? { ...l, quantity: l.quantity + quantity } : l
-          );
-        }
-        return [...prev, { productId, variantId, quantity }];
-      });
+    ({ productId, variantId, designId }: CartItem, quantity = 1) => {
       setIsOpen(true);
-    },
-    []
-  );
+      const stock = products.
+      find((p) => p.id === productId)?.
+      variants.find((v) => v.id === variantId)?.stock ?? null;
+      const taken = stock === null ? quantity : Math.min(quantity, stock - unitsInCart(lines, productId, variantId));
+      if (taken <= 0) return false;
 
-  const setQuantity = useCallback(
-    (productId: string, variantId: string, quantity: number) => {
-      const key = lineKey({ productId, variantId, quantity });
+      const key = lineKey({ productId, variantId, designId });
       setRaw((prev) =>
-      quantity <= 0 ?
-      prev.filter((l) => lineKey(l) !== key) :
-      prev.map((l) => lineKey(l) === key ? { ...l, quantity } : l)
+      prev.some((l) => lineKey(l) === key) ?
+      prev.map((l) => lineKey(l) === key ? { ...l, quantity: l.quantity + taken } : l) :
+      [...prev, { productId, variantId, designId, quantity: taken }]
       );
+      return true;
     },
-    []
+    [products, lines]
   );
 
-  const remove = useCallback((productId: string, variantId: string) => {
-    const key = lineKey({ productId, variantId, quantity: 0 });
+  const setQuantity = useCallback((item: CartItem, quantity: number) => {
+    const key = lineKey(item);
+    setRaw((prev) =>
+    quantity <= 0 ?
+    prev.filter((l) => lineKey(l) !== key) :
+    prev.map((l) => lineKey(l) === key ? { ...l, quantity } : l)
+    );
+  }, []);
+
+  const remove = useCallback((item: CartItem) => {
+    const key = lineKey(item);
     setRaw((prev) => prev.filter((l) => lineKey(l) !== key));
   }, []);
 

@@ -107,6 +107,7 @@ const en = {
     details: (name: string) => `${name} — details`,
     close3d: 'Close 3D',
     inspect3d: 'Inspect in 3D',
+    design: 'Design',
     size: 'Size',
     edition: 'Edition',
     left: (n: number, lead: string) => `${n} left · ${lead}`,
@@ -153,6 +154,8 @@ const en = {
     failed: 'Checkout could not be started.',
     noBackend: 'No payment backend is connected yet.',
     refused: (status: number) => `Checkout failed (${status})`,
+    short: (name: string) => `Not enough “${name}” left in stock. Lower the quantity and try again.`,
+    gone: (name: string) => `“${name}” is no longer sold in this version. Remove it to go on.`,
     countries: {
       FR: 'France',
       BE: 'Belgium',

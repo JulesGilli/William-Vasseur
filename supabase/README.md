@@ -102,9 +102,29 @@ SHA-256 of IP and day, never stored raw).
 
 `site_content.mockup` holds William's room templates (a room image with the
 frame's inside painted #00FF00, plus an optional transparent light layer,
-for a portrait and a landscape frame). At every publish
-`tools/pull-content.mjs` composes each Poster-family product into the
-matching room with `tools/mockup.mjs`; a product's own `mockup` upload wins.
+for a portrait, a landscape and a square frame). At every publish
+`tools/pull-content.mjs` composes each Poster-family product, or each of its
+designs, into the frame closest to its shape with `tools/mockup.mjs`; its own
+`mockup` upload wins.
+
+### Designs, and products off the shelf
+
+`products.designs` lists the versions a product comes in (see the migration
+`20261221000001_product_designs.sql` for the shape). They change the picture,
+never the price or stock. The first is shown first, and the editor keeps the
+product's own pictures equal to it. `original` is the id of the version that
+existed before the first design was added: an empty design in a cart means that
+one. `order_items` records the design and its name.
+
+`products.published = false` takes a product out of the shop. The editor's
+delete button calls `remove_product()`, which deletes it, or hides it when an
+order refers to it.
+
+### Uploads
+
+The editor sends pictures as WebP to spare the Free plan's 1 GB of storage, and
+`tools/pull-content.mjs` converts whatever PNG or JPEG remains. The deploy
+workflow caches `public/media`, so a publish downloads only what is new.
 
 ## What it costs
 

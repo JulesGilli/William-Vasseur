@@ -12,9 +12,17 @@ import {
 '../../lib/shop/types';
 import { t } from '../../i18n';
 import { useOverlay } from '../../lib/overlay';
+import { DesignPicker } from './DesignPicker';
+
+/** A piece to open, on the format and design already picked on its card. */
+export interface ProductChoice {
+  product: Product;
+  variantId?: string;
+  designId?: string;
+}
 
 interface ProductDialogProps {
-  product: Product | null;
+  choice: ProductChoice | null;
   onClose: () => void;
 }
 
@@ -25,10 +33,11 @@ interface ProductDialogProps {
  * clipped containers, and an overlay rendered in there would be trapped by the
  * first ancestor carrying a transform.
  */
-export function ProductDialog({ product, onClose }: ProductDialogProps) {
+export function ProductDialog({ choice, onClose }: ProductDialogProps) {
   const reduced = useReducedMotion();
   const closeRef = useRef<HTMLButtonElement>(null);
-  const open = product !== null;
+  const product = choice?.product;
+  const open = product !== undefined;
 
   useOverlay(open, onClose);
   useEffect(() => {
@@ -74,7 +83,7 @@ export function ProductDialog({ product, onClose }: ProductDialogProps) {
               </button>
             </div>
 
-            <Detail product={product} />
+            <Detail {...choice} product={product} />
           </motion.div>
         </motion.div> :
       null}
@@ -83,19 +92,24 @@ export function ProductDialog({ product, onClose }: ProductDialogProps) {
   );
 }
 
-/** Split out so its variant choice resets whenever a different piece opens. */
-function Detail({ product }: {product: Product;}) {
+/** Split out so its choices start afresh whenever a different piece opens. */
+function Detail({ product, ...picked }: ProductChoice) {
   const { add } = useCart();
-  const [variantId, setVariantId] = useState(() => cheapestVariant(product).id);
+  const [variantId, setVariantId] = useState(() => picked.variantId ?? cheapestVariant(product).id);
+  const [designId, setDesignId] = useState(picked.designId ?? '');
   const [justAdded, setJustAdded] = useState(false);
   // The artwork, or the artwork on a wall.
-  const [inRoom, setInRoom] = useState(false);
+  const [wantsRoom, setWantsRoom] = useState(false);
 
   const variant = product.variants.find((v) => v.id === variantId) ?? product.variants[0];
+  const design = product.designs.find((d) => d.id === designId) ?? product.designs[0] ?? null;
+  // The pictures and the 3D are the design's own, where there is one.
+  const shown = design ?? product;
+  const room = wantsRoom ? shown.mockup : undefined;
   const available = isInStock(variant);
 
   const addToCart = () => {
-    add(product.id, variant.id);
+    if (!add({ productId: product.id, variantId: variant.id, designId: design?.id ?? '' })) return;
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 1600);
   };
@@ -103,10 +117,11 @@ function Detail({ product }: {product: Product;}) {
   return (
     <div className="grid gap-8 pt-6 lg:grid-cols-2 lg:gap-12">
       <div>
-        {product.model ?
+        {shown.model ?
         <ModelViewer
-          url={product.model}
-          poster={product.image}
+          key={shown.model}
+          url={shown.model}
+          poster={shown.image}
           label={product.ref}
           spec={t.viewer.live}
           aspect="aspect-square"
@@ -119,26 +134,26 @@ function Detail({ product }: {product: Product;}) {
               className="absolute -left-px -top-px z-20 h-6 w-6 border-b border-r border-line bg-bg" />
 
               <img
-              src={inRoom && product.mockup ? product.mockup : product.image}
-              alt={inRoom ? t.store.inRoomAlt(product.name) : product.name}
+              src={room ?? shown.image}
+              alt={room ? t.store.inRoomAlt(product.name) : design ? `${product.name} — ${design.label}` : product.name}
               // The whole room, never cropped: a portrait room in a square frame
               // would otherwise lose the top of its frame.
-              className={`aspect-square w-full object-contain ${inRoom ? '' : 'p-8'}`} />
+              className={`aspect-square w-full object-contain ${room ? '' : 'p-8'}`} />
 
             </div>
-            {product.mockup ?
+            {shown.mockup ?
           <div className="mt-3 flex gap-2" role="group" aria-label={t.store.views}>
                 {[
-            { room: false, src: product.image, label: t.store.artwork },
-            { room: true, src: product.mockup, label: t.store.inRoom }].
+            { room: false, src: shown.image, label: t.store.artwork },
+            { room: true, src: shown.mockup, label: t.store.inRoom }].
             map((view) =>
             <button
               key={view.label}
               type="button"
-              onClick={() => setInRoom(view.room)}
-              aria-pressed={inRoom === view.room}
+              onClick={() => setWantsRoom(view.room)}
+              aria-pressed={wantsRoom === view.room}
               className={`flex items-center gap-2 border p-1 pr-3 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors ${
-              inRoom === view.room ? 'border-ink text-ink' : 'border-line text-muted hover:border-ink hover:text-ink'}`
+              wantsRoom === view.room ? 'border-ink text-ink' : 'border-line text-muted hover:border-ink hover:text-ink'}`
               }>
 
                     <img src={view.src} alt="" className="h-10 w-10 object-cover" />
@@ -174,6 +189,10 @@ function Detail({ product }: {product: Product;}) {
             </div>
           )}
         </dl>
+
+        {design && product.designs.length > 1 ?
+        <DesignPicker large designs={product.designs} value={design} onChange={setDesignId} className="mt-6" /> :
+        null}
 
         <fieldset className="mt-6">
           <legend className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">

@@ -47,6 +47,30 @@ interface VariantRow {
   i18n: I18n;
 }
 
+/** A version of a product: a colour, another take on a poster. */
+interface DesignRow {
+  id: string;
+  label: string;
+  color?: string;
+  image: string;
+  mockup?: string | null;
+  model?: string | null;
+  _i18n?: I18n;
+}
+
+/**
+ * The id the editor gives the version a product already had when its first
+ * other design is added. A line with no design comes from a cart, or a
+ * published page, from before then: this is what it was for.
+ */
+const ORIGINAL = 'original';
+
+/** The design a line means: null for a one-version product, undefined when it is not sold. */
+function designOf(designs: DesignRow[], id: string): DesignRow | null | undefined {
+  if (designs.length === 0) return id === '' || id === ORIGINAL ? null : undefined;
+  return designs.find((d) => d.id === (id || ORIGINAL));
+}
+
 interface ProductRow {
   id: string;
   ref: string;
@@ -62,6 +86,8 @@ interface ProductRow {
   lead_time: string;
   position: number;
   i18n: I18n;
+  designs: DesignRow[];
+  published: boolean;
   variants: VariantRow[];
 }
 
@@ -102,6 +128,8 @@ async function listProducts(): Promise<Response> {
   const { data, error } = await db
     .from('products')
     .select('*, variants(*)')
+    // Taken off the shelf in the editor: gone from the shop, kept in the books.
+    .eq('published', true)
     .order('position')
     .order('position', { referencedTable: 'variants' });
   if (error) return json({ error: 'Catalogue unavailable' }, 500);
@@ -120,6 +148,15 @@ async function listProducts(): Promise<Response> {
     currency: p.currency,
     leadTime: p.lead_time,
     _i18n: productI18n(p.i18n),
+    designs: (p.designs ?? []).map((d) => ({
+      id: d.id,
+      label: d.label,
+      color: d.color || undefined,
+      image: d.image,
+      mockup: d.mockup || undefined,
+      model: d.model || undefined,
+      _i18n: d._i18n ?? {},
+    })),
     variants: p.variants.map((v) => ({
       id: v.id,
       label: v.label,
@@ -135,6 +172,8 @@ async function listProducts(): Promise<Response> {
 interface CartLine {
   productId: string;
   variantId: string;
+  /** Empty for a product that comes in one version. */
+  designId: string;
   quantity: number;
 }
 
@@ -142,12 +181,15 @@ function parseLines(body: unknown): CartLine[] | null {
   if (typeof body !== 'object' || body === null) return null;
   const { lines } = body as { lines?: unknown };
   if (!Array.isArray(lines) || lines.length === 0 || lines.length > 50) return null;
-  const out: CartLine[] = [];
+  // Two lines for the same thing are one line: an order holds each once.
+  const out = new Map<string, CartLine>();
   for (const raw of lines) {
     const l = raw as Partial<CartLine>;
+    const designId = l.designId ?? '';
     if (
       typeof l.productId !== 'string' ||
       typeof l.variantId !== 'string' ||
+      typeof designId !== 'string' ||
       typeof l.quantity !== 'number' ||
       !Number.isInteger(l.quantity) ||
       l.quantity < 1 ||
@@ -155,9 +197,12 @@ function parseLines(body: unknown): CartLine[] | null {
     ) {
       return null;
     }
-    out.push({ productId: l.productId, variantId: l.variantId, quantity: l.quantity });
+    const key = JSON.stringify([l.productId, l.variantId, designId]);
+    const same = out.get(key);
+    if (same) same.quantity += l.quantity;
+    else out.set(key, { productId: l.productId, variantId: l.variantId, designId, quantity: l.quantity });
   }
-  return out;
+  return [...out.values()];
 }
 
 async function checkout(req: Request): Promise<Response> {
@@ -180,32 +225,52 @@ async function checkout(req: Request): Promise<Response> {
   // Price every line from the database; the client only sent identifiers.
   const { data: variantRows, error } = await db
     .from('variants')
-    .select('sku, product_id, id, label, price_cents, stock, i18n, products(name, i18n)')
+    .select('sku, product_id, id, label, price_cents, stock, i18n, products(name, i18n, designs, published)')
     .in('product_id', lines.map((l) => l.productId));
   if (error) return json({ error: 'Catalogue unavailable' }, 500);
 
-  type Row = VariantRow & { products: { name: string; i18n: I18n } };
-  const priced = lines.map((line) => {
-    const v = (variantRows as Row[]).find(
+  type Row = VariantRow & {
+    products: { name: string; i18n: I18n; designs: DesignRow[]; published: boolean };
+  };
+  interface Priced {
+    line: CartLine;
+    variant: Row;
+    design: DesignRow | null;
+  }
+  const priced: Priced[] = [];
+  for (const line of lines) {
+    const variant = (variantRows as unknown as Row[]).find(
       (r) => r.product_id === line.productId && r.id === line.variantId,
     );
-    return v ? { line, variant: v } : null;
-  });
-  if (priced.some((p) => p === null)) return json({ error: 'Unknown item in cart' }, 400);
-
-  for (const { line, variant } of priced as NonNullable<(typeof priced)[number]>[]) {
-    if (variant.stock !== null && variant.stock < line.quantity) {
-      return json(
-        { error: `Not enough stock for ${variant.products.name} — ${variant.label}` },
-        409,
-      );
+    // A design that is no longer sold is refused rather than swapped for
+    // another: guessing would mean printing and posting the wrong one.
+    const design = variant?.products.published
+      ? designOf(variant.products.designs ?? [], line.designId)
+      : undefined;
+    if (!variant || design === undefined) {
+      return json({ error: 'gone', product: line.productId }, 410);
     }
+    priced.push({ line, variant, design });
   }
 
-  const subtotal = (priced as NonNullable<(typeof priced)[number]>[]).reduce(
-    (sum, { line, variant }) => sum + variant.price_cents * line.quantity,
-    0,
-  );
+  // Counted by format: two designs of one format draw on the same stock.
+  const wanted = new Map<string, number>();
+  for (const { line, variant } of priced) {
+    wanted.set(variant.sku, (wanted.get(variant.sku) ?? 0) + line.quantity);
+  }
+  const short = priced.find(({ variant }) => variant.stock !== null && variant.stock < wanted.get(variant.sku)!);
+  if (short) {
+    return json({ error: 'stock', product: short.line.productId, variant: short.line.variantId }, 409);
+  }
+
+  const nameOf = ({ variant, design }: Priced) =>
+    [
+      variant.products.i18n?.[lang]?.name || variant.products.name,
+      variant.i18n?.[lang]?.label || variant.label,
+      ...(design ? [design._i18n?.[lang]?.label || design.label] : []),
+    ].join(' — ');
+
+  const subtotal = priced.reduce((sum, { line, variant }) => sum + variant.price_cents * line.quantity, 0);
   const rates = await shippingRates();
   const shipping =
     rates.freeFromCents > 0 && subtotal >= rates.freeFromCents
@@ -222,9 +287,11 @@ async function checkout(req: Request): Promise<Response> {
     .single();
   if (orderErr) return json({ error: 'Could not create order' }, 500);
 
-  const items = (priced as NonNullable<(typeof priced)[number]>[]).map(({ line, variant }) => ({
+  const items = priced.map(({ line, variant, design }) => ({
     order_id: order.id,
     sku: variant.sku,
+    design: design?.id ?? '',
+    design_label: design?.label ?? null,
     quantity: line.quantity,
     unit_price_cents: variant.price_cents,
   }));
@@ -249,14 +316,12 @@ async function checkout(req: Request): Promise<Response> {
     'shipping_options[0][shipping_rate_data][display_name]',
     { en: 'Shipping', fr: 'Livraison', de: 'Versand', es: 'Envío' }[lang] ?? 'Shipping',
   );
-  (priced as NonNullable<(typeof priced)[number]>[]).forEach(({ line, variant }, i) => {
+  priced.forEach((entry, i) => {
+    const { line, variant } = entry;
     form.set(`line_items[${i}][quantity]`, String(line.quantity));
     form.set(`line_items[${i}][price_data][currency]`, 'eur');
     form.set(`line_items[${i}][price_data][unit_amount]`, String(variant.price_cents));
-    form.set(
-      `line_items[${i}][price_data][product_data][name]`,
-      `${variant.products.i18n?.[lang]?.name || variant.products.name} — ${variant.i18n?.[lang]?.label || variant.label}`,
-    );
+    form.set(`line_items[${i}][price_data][product_data][name]`, nameOf(entry));
   });
 
   const stripeRes = await fetch('https://api.stripe.com/v1/checkout/sessions', {

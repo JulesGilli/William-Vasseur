@@ -5,7 +5,7 @@ import { MinusIcon, PlusIcon, ShoppingBagIcon, XIcon } from 'lucide-react';
 import { useCart } from '../../contexts/CartContext';
 import { shopApi } from '../../lib/shop/api';
 import { Link } from 'react-router-dom';
-import { formatPrice, isInStock, shipCountries, type ShipCountry } from '../../lib/shop/types';
+import { formatPrice, isInStock, lineKey, shipCountries, unitsInCart, type ShipCountry } from '../../lib/shop/types';
 import { t } from '../../i18n';
 import { legalReady, vatExempt } from '../../lib/legal';
 import { useOverlay } from '../../lib/overlay';
@@ -29,9 +29,10 @@ export function CartDrawer() {
     try {
       // Only identifiers and quantities go out; the server does the pricing.
       const result = await shopApi.createCheckout(
-        lines.map(({ productId, variantId, quantity }) => ({
+        lines.map(({ productId, variantId, designId, quantity }) => ({
           productId,
           variantId,
+          designId,
           quantity,
         })),
         country
@@ -100,10 +101,10 @@ export function CartDrawer() {
 
           <ul className="flex-1 divide-y divide-line overflow-y-auto">
                 {lines.map((line) =>
-            <li key={`${line.productId}:${line.variantId}`} className="flex gap-4 p-5">
+            <li key={lineKey(line)} className="flex gap-4 p-5">
                     <div className="h-20 w-20 shrink-0 border border-line bg-surface/40">
                       <img
-                  src={line.product.image}
+                  src={(line.design ?? line.product).image}
                   alt=""
                   aria-hidden="true"
                   className="h-full w-full object-contain p-1.5" />
@@ -121,6 +122,7 @@ export function CartDrawer() {
                       </div>
 
                       <span className="mt-1 font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+                        {line.design && line.product.designs.length > 1 ? `${line.design.label} · ` : null}
                         {line.variant.label} ·{' '}
                         {formatPrice(line.variant.priceCents, line.product.currency)} {t.cart.each}
                       </span>
@@ -135,9 +137,7 @@ export function CartDrawer() {
                         <div className="flex items-center border border-line">
                           <Step
                     label={t.cart.decrease(line.product.name)}
-                    onClick={() =>
-                    setQuantity(line.productId, line.variantId, line.quantity - 1)
-                    }>
+                    onClick={() => setQuantity(line, line.quantity - 1)}>
 
                             <MinusIcon className="h-3 w-3" aria-hidden="true" />
                           </Step>
@@ -148,11 +148,9 @@ export function CartDrawer() {
                     label={t.cart.increase(line.product.name)}
                     disabled={
                     line.variant.stock !== null &&
-                    line.quantity >= line.variant.stock
+                    unitsInCart(lines, line.productId, line.variantId) >= line.variant.stock
                     }
-                    onClick={() =>
-                    setQuantity(line.productId, line.variantId, line.quantity + 1)
-                    }>
+                    onClick={() => setQuantity(line, line.quantity + 1)}>
 
                             <PlusIcon className="h-3 w-3" aria-hidden="true" />
                           </Step>
@@ -160,7 +158,7 @@ export function CartDrawer() {
 
                         <button
                   type="button"
-                  onClick={() => remove(line.productId, line.variantId)}
+                  onClick={() => remove(line)}
                   className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted underline-offset-4 transition-colors hover:text-ink hover:underline">
 
                           {t.cart.remove}

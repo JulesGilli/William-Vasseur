@@ -3,7 +3,8 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRightIcon, CheckIcon, Rotate3dIcon, ShoppingBagIcon, XIcon } from 'lucide-react';
 import { BlueprintFrame } from '../components/BlueprintFrame';
 import { ModelViewer } from '../components/three/ModelViewer';
-import { ProductDialog } from '../components/shop/ProductDialog';
+import { ProductDialog, type ProductChoice } from '../components/shop/ProductDialog';
+import { DesignPicker } from '../components/shop/DesignPicker';
 import { SplitText } from '../components/motion/SplitText';
 import { Reveal } from '../components/motion/Reveal';
 import { useCart } from '../contexts/CartContext';
@@ -26,41 +27,47 @@ function ProductCard({
 }: {
   product: Product;
   index: number;
-  onOpen: (product: Product) => void;
+  onOpen: (choice: ProductChoice) => void;
 }) {
   const reduced = useReducedMotion();
   const { add } = useCart();
   const [variantId, setVariantId] = useState(() => cheapestVariant(product).id);
+  const [designId, setDesignId] = useState('');
   const [inspecting, setInspecting] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
 
   const variant = product.variants.find((v) => v.id === variantId) ?? product.variants[0];
+  const design = product.designs.find((d) => d.id === designId) ?? product.designs[0] ?? null;
+  // The pictures and the 3D are the design's own, where there is one.
+  const shown = design ?? product;
   const available = isInStock(variant);
 
+  const open = () => onOpen({ product, variantId: variant.id, designId: design?.id });
+
   const addToCart = () => {
-    add(product.id, variant.id);
+    if (!add({ productId: product.id, variantId: variant.id, designId: design?.id ?? '' })) return;
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 1600);
   };
 
   return (
-    // Each card is eight rows of the shelf's own grid (subgrid), so the size
-    // picker, the stock line and the buttons sit at the same height on every
-    // card in a row, however long each description runs.
-    <Reveal as="li" delay={index * 0.08} className="row-span-8 grid grid-rows-subgrid gap-y-0 pb-14">
+    // Each card is nine rows of the shelf's own grid (subgrid), so the design
+    // and size pickers, the stock line and the buttons sit at the same height
+    // on every card in a row, however long each description runs.
+    <Reveal as="li" delay={index * 0.08} className="row-span-9 grid grid-rows-subgrid gap-y-0 pb-14">
       <div className="group relative">
         <AnimatePresence mode="wait">
-          {inspecting && product.model ?
+          {inspecting && shown.model ?
           <motion.div
-            key="viewer"
+            key={shown.model}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.35 }}>
 
               <ModelViewer
-              url={product.model}
-              poster={product.image}
+              url={shown.model}
+              poster={shown.image}
               label={product.ref}
               spec={t.viewer.live}
               aspect="aspect-square"
@@ -78,17 +85,17 @@ function ProductCard({
               <BlueprintFrame label={product.ref}>
                 <div className="overflow-hidden bg-surface/40">
                   <motion.img
-                  src={product.image}
-                  alt={product.name}
+                  src={shown.image}
+                  alt={design ? `${product.name} — ${design.label}` : product.name}
                   loading="lazy"
                   className="aspect-square w-full object-contain p-6"
                   whileHover={reduced ? undefined : { scale: 1.06 }}
                   transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }} />
 
                   {/* Hovering a print shows it on a wall. */}
-                  {product.mockup ?
+                  {shown.mockup ?
                 <img
-                  src={product.mockup}
+                  src={shown.mockup}
                   alt=""
                   aria-hidden="true"
                   loading="lazy"
@@ -105,10 +112,10 @@ function ProductCard({
             the 3D canvas and its own controls once inspecting, and a button
             cannot hold buttons. Hidden while inspecting so the canvas keeps
             the pointer. */}
-        {!inspecting ?
+        {!inspecting || !shown.model ?
         <button
           type="button"
-          onClick={() => onOpen(product)}
+          onClick={open}
           aria-label={t.store.details(product.name)}
           className="absolute inset-0 z-20 flex items-end justify-center pb-6">
 
@@ -118,7 +125,7 @@ function ProductCard({
           </button> :
         null}
 
-        {product.model ?
+        {shown.model ?
         <button
           type="button"
           onClick={() => setInspecting((v) => !v)}
@@ -155,6 +162,13 @@ function ProductCard({
         <p className="mt-2 font-mono text-[11px] leading-relaxed text-muted">
           {product.spec}
         </p>
+
+        {/* Always there, so the rows below stay level with the next card's. */}
+        <div>
+          {design && product.designs.length > 1 ?
+          <DesignPicker designs={product.designs} value={design} onChange={setDesignId} className="mt-4" /> :
+          null}
+        </div>
 
         {/* Variants carry their own price and stock, so picking one changes
             both the figure above and whether the button is live. */}
@@ -197,7 +211,7 @@ function ProductCard({
         <div className="mt-4 flex gap-2">
         <button
           type="button"
-          onClick={() => onOpen(product)}
+          onClick={open}
           className="rounded-full border border-line px-4 py-2.5 text-sm text-muted transition-colors hover:border-ink hover:text-ink">
 
           {t.store.viewDetails}
@@ -310,7 +324,7 @@ export function Store() {
   const { products, loading, error, clear } = useCart();
   const checkoutOutcome = useCheckoutReturn(clear);
   const [filter, setFilter] = useState<string>('All');
-  const [detail, setDetail] = useState<Product | null>(null);
+  const [detail, setDetail] = useState<ProductChoice | null>(null);
 
   // /store?product=<id> opens straight onto a piece, which is what a "shop
   // this poster" link from a project needs to land on. Read once the
@@ -320,7 +334,7 @@ export function Store() {
   useEffect(() => {
     if (!wanted || loading) return;
     const match = products.find((product) => product.id === wanted);
-    if (match) setDetail(match);
+    if (match) setDetail({ product: match });
     const url = new URL(window.location.href);
     url.searchParams.delete('product');
     window.history.replaceState({}, '', url);
@@ -449,7 +463,7 @@ export function Store() {
 
       <Commission />
 
-      <ProductDialog product={detail} onClose={() => setDetail(null)} />
+      <ProductDialog choice={detail} onClose={() => setDetail(null)} />
     </main>);
 
 }

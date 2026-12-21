@@ -10,9 +10,18 @@ import type { Product } from '../lib/shop/types';
  * Prices and stock here are a snapshot for display. Checkout always re-reads
  * both from the database, so a sale can never go through at a stale price.
  */
+const file = (path: string | undefined) => path ? asset(path) : undefined;
+
 export const products: Product[] = content.products.map((p) => ({
   ...p,
   image: asset(p.image),
-  model: p.model ? asset(p.model) : undefined,
-  mockup: p.mockup ? asset(p.mockup) : undefined
+  model: file(p.model),
+  mockup: file(p.mockup),
+  designs: (p.designs ?? []).map((d) => ({
+    ...d,
+    image: asset(d.image),
+    model: file(d.model),
+    mockup: file(d.mockup),
+    thumb: file(d.thumb)
+  }))
 }));

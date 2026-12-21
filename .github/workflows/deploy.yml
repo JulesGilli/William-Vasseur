@@ -30,6 +30,16 @@ jobs:
       - name: Install
         run: npm ci
 
+      # An upload keeps its name for good, so one already fetched and made
+      # ready never needs it again. Without this every publish would download
+      # all of William's files anew, out of the database's monthly allowance.
+      - name: Keep uploads between builds
+        uses: actions/cache@v4
+        with:
+          path: public/media
+          key: media-v1-${{ github.run_id }}
+          restore-keys: media-v1-
+
       - name: Build
         run: npm run build
         env:

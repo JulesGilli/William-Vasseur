@@ -21,6 +21,10 @@ import { t } from '../i18n';
 const { band, about, tools, physical, cta } = site;
 const PORTRAIT = asset(about.portrait);
 
+// A taste of the shop, not the whole of it: the first three pieces, in the
+// order William set in the editor.
+const featured = products.slice(0, 3);
+
 export function Home() {
   const reduced = useReducedMotion();
 
@@ -127,7 +131,7 @@ export function Home() {
           </Reveal>
 
           <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {products.map((product, i) =>
+            {featured.map((product, i) =>
             <Reveal as="li" key={product.id} delay={0.08 * i}>
                 <Link
                 to="/store"

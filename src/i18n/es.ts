@@ -101,6 +101,7 @@ const es: Dictionary = {
     details: (name) => `${name} — detalles`,
     close3d: 'Cerrar 3D',
     inspect3d: 'Inspeccionar en 3D',
+    design: 'Diseño',
     size: 'Tamaño',
     edition: 'Edición',
     left: (n, lead) => `Quedan ${n} · ${lead}`,
@@ -147,6 +148,8 @@ const es: Dictionary = {
     failed: 'No se pudo iniciar el pago.',
     noBackend: 'El pago aún no está conectado.',
     refused: (status) => `El pago ha fallado (${status})`,
+    short: (name) => `No quedan suficientes unidades de «${name}». Reduce la cantidad y vuelve a intentarlo.`,
+    gone: (name) => `«${name}» ya no se vende en esta versión. Quítalo para continuar.`,
     countries: {
       FR: 'Francia',
       BE: 'Bélgica',

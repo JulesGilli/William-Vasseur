@@ -1,14 +1,52 @@
 {
   "projects": [
     {
+      "id": "natmhu-river",
+      "ref": "CIV—004",
+      "title": "Natmhu River",
+      "category": "Civilisation",
+      "year": "2026",
+      "software": "Blender",
+      "description": "",
+      "spec": "1080*1920",
+      "poster": "/media/projects/mxxlsg1v-arabicriver-render06.webp",
+      "model": null,
+      "renders": [
+        {
+          "src": "/media/renders/mxxlskwq-arabicriver-render06.webp",
+          "size": "1080*1920",
+          "label": ""
+        }
+      ],
+      "stages": [
+        {
+          "tool": "Ibis Paint - Drawing",
+          "image": "/media/process/mxxlssfb-reference.riviere.arabe.webp",
+          "index": "01",
+          "label": "Drawing",
+          "caption": ""
+        },
+        {
+          "tool": "Blender - Clown render",
+          "image": "/media/process/mxxlsyfp-capture-d-cran-2026-07-15-211134.webp",
+          "index": "02",
+          "label": "Clown Render",
+          "caption": ""
+        }
+      ],
+      "shop_poster": null,
+      "shop_figurine": null,
+      "_i18n": {}
+    },
+    {
       "id": "navana",
-      "ref": "PRJ—002",
+      "ref": "NTR—005",
       "title": "Navana",
       "category": "Nature",
       "year": "2026",
       "software": "Blender · Cycles",
       "description": "A canopy of fused mushroom crowns closing over a still pool. Built for the light: everything in the scene exists to catch the shafts coming through the gaps.",
-      "spec": "Still · 1920 × 1080",
+      "spec": "Still · 1920*1080",
       "poster": "/process/render.webp",
       "model": null,
       "renders": [
@@ -145,35 +183,82 @@
       }
     },
     {
-      "id": "mossy-log",
-      "ref": "PRJ—001",
-      "title": "Bloom Fragment",
-      "category": "Nature",
+      "id": "solaryn",
+      "ref": "CIV—002",
+      "title": "Solaryn",
+      "category": "Civilisation",
       "year": "2026",
       "software": "Blender",
-      "description": "A drifting shard of bark, moss and quartz in bloom. The study that set the direction for everything since — technology used to look at nature closely.",
-      "spec": "GLB · 16K TRIS",
-      "poster": "/models/posters/couronne.webp",
-      "model": "/models/couronne.glb",
-      "renders": [],
+      "description": "Solaryn planet is a forgotten area, where the sun burns at 60°C daily. All animals and other intelligent species have left this hostile yet beautiful place... Did they survive somewhere else?",
+      "spec": "Solaryn - Horizontal Render",
+      "poster": "/media/projects/mxxlh1hg-newlevelsequence01.0030.webp",
+      "model": null,
+      "renders": [
+        {
+          "src": "/media/renders/mxxlh50p-newlevelsequence01.0030.webp",
+          "size": "1920*1080",
+          "_i18n": {
+            "fr": {
+              "label": "Rendu Horizontal 01"
+            }
+          },
+          "label": "Horizontal Render 01"
+        },
+        {
+          "src": "/media/renders/mxxk1x4c-newlevelsequence01.0150.webp",
+          "size": "1920*1080",
+          "_i18n": {
+            "fr": {
+              "label": "Rendu Horizontal 02"
+            }
+          },
+          "label": "Horizontal Render 02"
+        },
+        {
+          "src": "/media/renders/mxxk2o5b-newlevelsequence01.0287.webp",
+          "size": "1920*1080",
+          "_i18n": {
+            "fr": {
+              "label": "Rendu Horizontal 03"
+            }
+          },
+          "label": "Horizontal Render 03"
+        },
+        {
+          "src": "/media/renders/mxxk40of-newlevelsequence01.0177.webp",
+          "size": "1080*1920",
+          "_i18n": {
+            "fr": {
+              "label": "Rendu Vertical 01"
+            }
+          },
+          "label": "Vertical Render 01"
+        },
+        {
+          "src": "/media/renders/mxxk4pbk-newlevelsequence01.0450.webp",
+          "size": "1080*1920",
+          "_i18n": {
+            "fr": {
+              "label": "Rendu Vertical 02"
+            }
+          },
+          "label": "Vertical Render 02"
+        }
+      ],
       "stages": [],
       "shop_poster": null,
       "shop_figurine": null,
       "_i18n": {
-        "de": {
-          "description": "Ein treibendes Bruchstück aus Rinde, Moos und blühendem Quarz. Die Studie, die allem danach die Richtung gab — Technik, um die Natur aus der Nähe zu betrachten."
-        },
-        "es": {
-          "description": "Un fragmento a la deriva de corteza, musgo y cuarzo en flor. El estudio que marcó el rumbo de todo lo que vino después — la tecnología al servicio de una mirada cercana a la naturaleza."
-        },
         "fr": {
-          "description": "Un éclat à la dérive d’écorce, de mousse et de quartz en fleur. L’étude qui a donné la direction de tout ce qui a suivi — la technologie mise au service d’un regard rapproché sur la nature."
+          "spec": "Solaryn - Rendu horizontal",
+          "title": "Solrayn",
+          "description": "La planète Solaryn est une région oubliée, où le soleil brûle quotidiennement à 60 °C. Tous les animaux et autres espèces intelligentes ont quitté ce lieu hostile et pourtant magnifique… Ont-ils survécu ailleurs ?"
         }
       }
     },
     {
       "id": "navana-desert",
-      "ref": "PRJ—003",
+      "ref": "NTR—004",
       "title": "Navana / Desert",
       "category": "Nature",
       "year": "2026",
@@ -266,14 +351,248 @@
           "description": "Le versant aride du même monde. Des troncs en ruban s’arquent au-dessus de la roche rouge et de bassins peu profonds, avec une seconde planète posée bas derrière la crête."
         }
       }
+    },
+    {
+      "id": "sci-fi-city-01",
+      "ref": "CIV—001",
+      "title": "Sci-Fi City 01",
+      "category": "Civilisation",
+      "year": "2026",
+      "software": "Unreal Engine",
+      "description": "",
+      "spec": "1080*1920",
+      "poster": "/media/projects/mxxl2hfq-capture-d-cran-2026-12-21-190056.webp",
+      "model": null,
+      "renders": [
+        {
+          "src": "/media/renders/mxxl2ptz-capture-d-cran-2026-12-21-190056.webp",
+          "size": "1080*1920",
+          "_i18n": {
+            "fr": {
+              "label": "Rendu Vertical 01"
+            }
+          },
+          "label": "Vertical Render 01"
+        },
+        {
+          "src": "/media/renders/mxxl35hj-capture-d-cran-2026-12-21-190210.webp",
+          "size": "1080*1920",
+          "_i18n": {
+            "fr": {
+              "label": "Rendu Vertical 02"
+            }
+          },
+          "label": "Vertical Render 02"
+        },
+        {
+          "src": "/media/renders/mxxl3esf-capture-d-cran-2026-12-21-190255.webp",
+          "size": "1080*1920",
+          "_i18n": {
+            "fr": {
+              "label": "Rendu Vertical 03"
+            }
+          },
+          "label": "Vertical Render 03"
+        }
+      ],
+      "stages": [
+        {
+          "tool": "Unreal - Blockout",
+          "_i18n": {
+            "fr": {
+              "tool": "Unreal - Blockout",
+              "label": "Blockout"
+            }
+          },
+          "image": "/media/process/mxxl3p57-process01.webp",
+          "index": "01",
+          "label": "Blockout",
+          "caption": ""
+        }
+      ],
+      "shop_poster": null,
+      "shop_figurine": null,
+      "_i18n": {
+        "fr": {
+          "spec": "1080*1920",
+          "title": "Science Fiction 01"
+        }
+      }
+    },
+    {
+      "id": "night-in-navana",
+      "ref": "NTR—003",
+      "title": "Night in Navana",
+      "category": "Nature",
+      "year": "2025",
+      "software": "Blender",
+      "description": "",
+      "spec": "",
+      "poster": "/media/projects/mxxktlck-01.webp",
+      "model": null,
+      "renders": [
+        {
+          "src": "/media/renders/mxxktq7h-01.webp",
+          "size": "1080*1920",
+          "_i18n": {
+            "fr": {
+              "label": "Nuit sur Navana"
+            }
+          },
+          "label": "Night in Navana"
+        }
+      ],
+      "stages": [
+        {
+          "tool": "Blender - Clay render",
+          "_i18n": {
+            "fr": {
+              "tool": "Blender - rendu argile",
+              "label": "Rendu argile"
+            }
+          },
+          "image": "/media/process/mxxkv4ym-01-clayrender.webp",
+          "index": "01",
+          "label": "Clay render",
+          "caption": ""
+        }
+      ],
+      "shop_poster": null,
+      "shop_figurine": null,
+      "_i18n": {
+        "fr": {
+          "title": "Nuit sur Navana"
+        }
+      }
+    },
+    {
+      "id": "doors",
+      "ref": "NTR—002",
+      "title": "Doors",
+      "category": "Nature",
+      "year": "2025",
+      "software": "Blender",
+      "description": "3 doors in nature",
+      "spec": "",
+      "poster": "/media/projects/mxxkdfqz-03.webp",
+      "model": null,
+      "renders": [
+        {
+          "src": "/media/renders/mxxke5cq-03.webp",
+          "size": "1080*1920",
+          "_i18n": {
+            "fr": {
+              "label": "Porte dans le lac"
+            }
+          },
+          "label": "Door in the lake"
+        },
+        {
+          "src": "/media/renders/mxxkg44e-doorinthedesert-v.webp",
+          "size": "1080*1920",
+          "_i18n": {
+            "fr": {
+              "label": "Porte dans le désert"
+            }
+          },
+          "label": "Door in the desert"
+        },
+        {
+          "src": "/media/renders/mxxkfkn8-doorinthefields-v.webp",
+          "size": "1080*1920",
+          "_i18n": {
+            "fr": {
+              "label": "Porte dans le champ"
+            }
+          },
+          "label": "Door in the field"
+        }
+      ],
+      "stages": [
+        {
+          "tool": "Blender - Clown render",
+          "_i18n": {
+            "fr": {
+              "tool": "Blender - Rendu clown",
+              "label": "Processus porte dans le desert"
+            }
+          },
+          "image": "/media/process/mxxkgvki-doorinthedesert-viewport.webp",
+          "index": "01",
+          "label": "Door in the desert process",
+          "caption": ""
+        },
+        {
+          "tool": "Blender - Viewport",
+          "_i18n": {
+            "fr": {
+              "tool": "Blender - Viewport",
+              "label": "Processus porte dans le champ"
+            }
+          },
+          "image": "/media/process/mxxkhiwc-capture-d-cran-2025-05-06-121045.webp",
+          "index": "02",
+          "label": "Door in the field process",
+          "caption": ""
+        }
+      ],
+      "shop_poster": null,
+      "shop_figurine": null,
+      "_i18n": {
+        "fr": {
+          "title": "Portes",
+          "description": "3 portes dans la nature"
+        }
+      }
+    },
+    {
+      "id": "mononoke-forest",
+      "ref": "NTR—001",
+      "title": "Mononoke Forest",
+      "category": "Nature",
+      "year": "2024",
+      "software": "Blender",
+      "description": "",
+      "spec": "",
+      "poster": "/media/projects/mxxkna0a-renduv2.webp",
+      "model": null,
+      "renders": [
+        {
+          "src": "/media/renders/mxxko0a6-renduv2.webp",
+          "size": "1080*1920",
+          "_i18n": {
+            "fr": {
+              "label": "Forêt Mononoké"
+            }
+          },
+          "label": "Mononoke Forest"
+        }
+      ],
+      "stages": [
+        {
+          "tool": "Concept-Art reference",
+          "_i18n": {
+            "fr": {
+              "tool": "Concept-Art référence",
+              "label": "Référence"
+            }
+          },
+          "image": "/media/process/mxxkotsq-ref.webp",
+          "index": "01",
+          "label": "Reference",
+          "caption": ""
+        }
+      ],
+      "shop_poster": null,
+      "shop_figurine": null,
+      "_i18n": {
+        "fr": {
+          "title": "Forêt Mononoké"
+        }
+      }
     }
   ],
   "site": {
-    "contact": {
-      "email": "contact@williamvasseur.fr",
-      "instagram": "https://www.instagram.com/v2s3d/",
-      "artstation": "https://www.artstation.com/williamvasseur"
-    },
     "hero": {
       "_i18n": {
         "de": {
@@ -298,64 +617,24 @@
       "tagline": "3D Artist — science-fiction environments, characters and the objects they leave behind.",
       "location": "Toulouse, France"
     },
+    "legal": {
+      "name": "William VASSEUR",
+      "email": "williamvasseur29@gmail.com",
+      "siret": "",
+      "address": "9 Rue de Zurich, 31200",
+      "mediator": "",
+      "vatExempt": true,
+      "mediatorUrl": ""
+    },
     "shipping": {
       "europeCents": 0,
       "franceCents": 0,
       "freeFromCents": 0
     },
-    "legal": {
-      "name": "",
-      "email": "",
-      "siret": "",
-      "address": "",
-      "mediator": "",
-      "mediatorUrl": ""
-    },
-    "band": {
-      "_i18n": {
-        "de": {
-          "words": [
-            "SCIENCE-FICTION",
-            "NATUR",
-            "ECHTZEIT",
-            "RESIN-DRUCKE",
-            "DIORAMEN",
-            "UMGEBUNGEN",
-            "FIGUREN"
-          ]
-        },
-        "es": {
-          "words": [
-            "CIENCIA FICCIÓN",
-            "NATURALEZA",
-            "TIEMPO REAL",
-            "IMPRESIONES EN RESINA",
-            "DIORAMAS",
-            "ENTORNOS",
-            "PERSONAJES"
-          ]
-        },
-        "fr": {
-          "words": [
-            "SCIENCE-FICTION",
-            "NATURE",
-            "TEMPS RÉEL",
-            "IMPRESSIONS RÉSINE",
-            "DIORAMAS",
-            "ENVIRONNEMENTS",
-            "PERSONNAGES"
-          ]
-        }
-      },
-      "words": [
-        "SCIENCE FICTION",
-        "NATURE",
-        "REAL-TIME",
-        "RESIN PRINTS",
-        "DIORAMAS",
-        "ENVIRONMENTS",
-        "CHARACTERS"
-      ]
+    "contact": {
+      "email": "williamvasseur29@gmail.com",
+      "instagram": "https://www.instagram.com/v2s3d/",
+      "artstation": "https://www.artstation.com/williamvasseur"
     },
     "physical": {
       "_i18n": {
@@ -396,6 +675,52 @@
       },
       "title": "FOLLOW ME, I WILL SHOW YOU",
       "button": "MY PROJECTS"
+    },
+    "band": {
+      "_i18n": {
+        "de": {
+          "words": [
+            "SCIENCE-FICTION",
+            "NATUR",
+            "ECHTZEIT",
+            "3D-DRUCKE",
+            "DIORAMEN",
+            "UMGEBUNGEN",
+            "FIGUREN"
+          ]
+        },
+        "es": {
+          "words": [
+            "CIENCIA FICCIÓN",
+            "NATURALEZA",
+            "TIEMPO REAL",
+            "IMPRESIONES 3D",
+            "DIORAMAS",
+            "ENTORNOS",
+            "PERSONAJES"
+          ]
+        },
+        "fr": {
+          "words": [
+            "SCIENCE-FICTION",
+            "NATURE",
+            "TEMPS RÉEL",
+            "IMPRESSIONS 3D",
+            "DIORAMAS",
+            "ENVIRONNEMENTS",
+            "PERSONNAGES"
+          ]
+        }
+      },
+      "words": [
+        "SCIENCE FICTION",
+        "NATURE",
+        "REAL-TIME",
+        "3D PRINTS",
+        "DIORAMAS",
+        "ENVIRONMENTS",
+        "CHARACTERS"
+      ]
     },
     "process": {
       "_i18n": {
@@ -711,7 +1036,7 @@
       "family": "Poster",
       "blurb": "Terraced arcades over still water, printed with a wide gamut so the reds in the stonework survive the paper.",
       "spec": "250 g matte fine art paper · solid oak frame · signed",
-      "image": "/models/posters/canal-arches.webp",
+      "image": "/media/products/mxxm55pd-arabicriver-render06.webp",
       "currency": "EUR",
       "leadTime": "Printed to order · ships in 5–7 days",
       "_i18n": {
@@ -759,7 +1084,8 @@
           "stock": null,
           "_i18n": {}
         }
-      ]
+      ],
+      "mockup": "/media/mockups/canal-arches-print-6040ab5b.webp"
     },
     {
       "id": "colossus-figurine",
@@ -947,7 +1273,8 @@
           "stock": null,
           "_i18n": {}
         }
-      ]
+      ],
+      "mockup": "/media/mockups/navana-print-b1f5fa0e.webp"
     },
     {
       "id": "navana-desert-print",
@@ -1005,7 +1332,8 @@
           "stock": null,
           "_i18n": {}
         }
-      ]
+      ],
+      "mockup": "/media/mockups/navana-desert-print-c12f8b3e.webp"
     }
   ]
 }

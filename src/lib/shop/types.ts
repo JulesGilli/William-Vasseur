@@ -18,6 +18,23 @@ export interface ProductVariant {
 }
 
 /**
+ * A version of a piece: a colour, another take on a poster. It changes what
+ * the buyer sees and receives, never the price or the stock, which stay with
+ * the format.
+ */
+export interface ProductDesign {
+  id: string;
+  label: string;
+  /** Hex, for the swatch. Without one the picker shows the picture. */
+  color?: string;
+  image: string;
+  model?: string;
+  mockup?: string;
+  /** A small copy of the picture for the picker, made at publish time. */
+  thumb?: string;
+}
+
+/**
  * What a piece physically is. Fixed rather than parsed back out of `kind`,
  * which is a free-text line meant for reading, not for filtering on.
  */
@@ -42,22 +59,31 @@ export interface Product {
   /** The print on a wall, to help picture it at home. */
   mockup?: string;
   currency: Currency;
+  /** In the order offered; the first is what the fields above show. Empty for one version. */
+  designs: ProductDesign[];
   variants: ProductVariant[];
   /** Free-text dispatch estimate, e.g. "Ships in 5–7 days". */
   leadTime: string;
 }
 
-/** A line as the cart stores it: identifiers and a quantity, nothing derived. */
-export interface CartLine {
+/** What was picked: which piece, in which format, in which design. */
+export interface CartItem {
   productId: string;
   variantId: string;
+  /** Empty for a piece that comes in one version. */
+  designId: string;
+}
+
+/** A line as the cart stores it: identifiers and a quantity, nothing derived. */
+export interface CartLine extends CartItem {
   quantity: number;
 }
 
-/** A line joined back to its product and variant, ready to render. */
+/** A line joined back to its product, variant and design, ready to render. */
 export interface ResolvedCartLine extends CartLine {
   product: Product;
   variant: ProductVariant;
+  design: ProductDesign | null;
   lineTotalCents: number;
 }
 
@@ -124,6 +150,26 @@ export function isInStock(variant: ProductVariant): boolean {
   return variant.stock === null || variant.stock > 0;
 }
 
-export function lineKey(line: CartLine): string {
-  return `${line.productId}:${line.variantId}`;
+/**
+ * The id the editor gives the version a piece already had when its first
+ * other design is added, so a cart from before then still means the right
+ * one. Mirrors ORIGINAL in the shop function.
+ */
+const ORIGINAL = 'original';
+
+/** The design an id means: null for a one-version piece, undefined when it is not sold. */
+export function designOf(product: Product, id: string): ProductDesign | null | undefined {
+  if (product.designs.length === 0) return id === '' || id === ORIGINAL ? null : undefined;
+  return product.designs.find((d) => d.id === (id || ORIGINAL));
+}
+
+/** How many of one format are in the cart: every design of it draws on the same stock. */
+export function unitsInCart(lines: CartLine[], productId: string, variantId: string): number {
+  return lines.
+  filter((l) => l.productId === productId && l.variantId === variantId).
+  reduce((n, l) => n + l.quantity, 0);
+}
+
+export function lineKey(line: CartItem): string {
+  return `${line.productId}:${line.variantId}:${line.designId}`;
 }

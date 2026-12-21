@@ -101,6 +101,7 @@ const de: Dictionary = {
     details: (name) => `${name} — Details`,
     close3d: '3D schließen',
     inspect3d: 'In 3D ansehen',
+    design: 'Design',
     size: 'Größe',
     edition: 'Ausführung',
     left: (n, lead) => `Noch ${n} · ${lead}`,
@@ -147,6 +148,8 @@ const de: Dictionary = {
     failed: 'Die Zahlung konnte nicht gestartet werden.',
     noBackend: 'Die Zahlung ist noch nicht angeschlossen.',
     refused: (status) => `Zahlung fehlgeschlagen (${status})`,
+    short: (name) => `Von „${name}“ ist nicht mehr genug auf Lager. Verringere die Menge und versuch es noch einmal.`,
+    gone: (name) => `„${name}“ wird in dieser Version nicht mehr verkauft. Entferne es, um fortzufahren.`,
     countries: {
       FR: 'Frankreich',
       BE: 'Belgien',

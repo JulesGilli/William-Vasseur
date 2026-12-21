@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ArrowDownIcon, ArrowUpIcon, PencilIcon, PlusIcon } from 'lucide-react';
 import { supabase } from '../supabase';
+import { moveRow, nextPosition, nextRef } from '../order';
 import { clean, FieldsEditor, Notice, previewUrl, SaveButton, ScreenHeader, type FieldSpec } from '../form';
 
 type Value = Record<string, unknown>;
@@ -23,8 +24,16 @@ const CATEGORY_LABELS: Record<string, string> = {
 const slug = (s: string) =>
 s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
-function fieldsFor(products: {id: string;name: string;}[]): FieldSpec[] {
-  const productOptions = [{ value: '', label: '— Aucun —' }, ...products.map((p) => ({ value: p.id, label: p.name }))];
+interface ProductOption {
+  id: string;
+  name: string;
+  published: boolean;
+}
+
+function fieldsFor(products: ProductOption[]): FieldSpec[] {
+  const productOptions = [
+  { value: '', label: '— Aucun —' },
+  ...products.map((p) => ({ value: p.id, label: p.published ? p.name : `${p.name} (masqué)` }))];
   return [
   { kind: 'checkbox', key: 'published', label: 'Visible sur le site', hint: 'Décoche pour garder un projet en brouillon.' },
   { kind: 'text', key: 'title', label: 'Titre' },
@@ -95,14 +104,14 @@ function fieldsFor(products: {id: string;name: string;}[]): FieldSpec[] {
 
 export function ProjectsSection() {
   const [rows, setRows] = useState<ProjectRow[] | null>(null);
-  const [products, setProducts] = useState<{id: string;name: string;}[]>([]);
+  const [products, setProducts] = useState<ProductOption[]>([]);
   const [editing, setEditing] = useState<ProjectRow | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const [{ data, error }, { data: prods }] = await Promise.all([
     supabase.from('projects').select('*').order('position'),
-    supabase.from('products').select('id, name').order('position')]
+    supabase.from('products').select('id, name, published').order('position')]
     );
     if (error) setNotice(`Impossible de charger les projets : ${error.message}`);else
     setRows(data as ProjectRow[]);
@@ -115,22 +124,17 @@ export function ProjectsSection() {
 
   const fields = useMemo(() => fieldsFor(products), [products]);
 
-  // Swapping two neighbours' positions keeps the order a clean 0..n.
   const move = async (from: number, to: number) => {
     if (!rows) return;
-    const a = rows[from],b = rows[to];
-    await Promise.all([
-    supabase.from('projects').update({ position: to }).eq('id', a.id),
-    supabase.from('projects').update({ position: from }).eq('id', b.id)]
-    );
-    setNotice('Ordre enregistré. Publie pour le voir sur le site.');
+    const error = await moveRow('projects', rows, from, to);
+    setNotice(error ? `Ordre non enregistré : ${error.message}` : 'Ordre enregistré. Publie pour le voir sur le site.');
     load();
   };
 
   const create = () =>
   setEditing({
     id: '',
-    ref: `PRJ—${String((rows?.length ?? 0) + 1).padStart(3, '0')}`,
+    ref: nextRef('PRJ', 3, rows ?? []),
     title: '',
     category: 'Nature',
     year: String(new Date().getFullYear()),
@@ -143,7 +147,7 @@ export function ProjectsSection() {
     stages: [],
     shop_poster: '',
     shop_figurine: '',
-    position: rows?.length ?? 0,
+    position: nextPosition(rows ?? []),
     published: false,
     i18n: {}
   });
@@ -212,7 +216,7 @@ export function ProjectsSection() {
 
 }
 
-function SquareButton({
+export function SquareButton({
   label,
   onClick,
   disabled,

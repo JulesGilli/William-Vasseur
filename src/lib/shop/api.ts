@@ -1,8 +1,7 @@
-import { asset } from '../asset';
 import { products } from '../../data/products';
 import { site } from '../../data/content';
-import { lang, localize, t } from '../../i18n';
-import type { CartLine, CheckoutResult, Product, ShipCountry, ShippingRates, ShopApi } from './types';
+import { lang, t } from '../../i18n';
+import { designOf, type CartLine, type CheckoutResult, type Product, type ShipCountry, type ShippingRates, type ShopApi } from './types';
 
 /**
  * The one file to replace when a backend exists.
@@ -41,20 +40,22 @@ const remoteApi = (base: string): ShopApi => ({
   async listProducts() {
     const res = await fetch(`${base}/products`);
     if (!res.ok) throw new Error(`${t.store.unavailable} (${res.status})`);
-    // Served with every translation alongside; folded to this visit's.
-    const items = localize((await res.json()) as Product[], lang);
-    // The backend stores either a repository path ("/models/…") or, for what
-    // William uploaded, a storage key. Publishing copies every upload into
-    // the site under /media/ — optimising 3D on the way — so a key resolves
-    // to that copy, never to the raw multi-megabyte upload in storage.
-    const media = (ref: string) => asset(ref.startsWith('/') ? ref : `/media/${ref}`);
-    return items.map((p) => ({
-      ...p,
-      image: media(p.image),
-      model: p.model ? media(p.model) : undefined,
-      // Composed at publish time, so only the published catalogue has it.
-      mockup: products.find((built) => built.id === p.id)?.mockup,
-    }));
+    const live = (await res.json()) as Product[];
+    // What is shown is what was published: words and pictures change together,
+    // at the next publish, and never point at a file the site does not have
+    // yet. What is read live is what a sale depends on: whether the piece, the
+    // format and the design are still sold, the price, and what is left.
+    return products.flatMap((shown) => {
+      const now = live.find((p) => p.id === shown.id);
+      if (!now) return [];
+      const variants = shown.variants.flatMap((v) => {
+        const current = now.variants.find((c) => c.id === v.id);
+        return current ? [{ ...v, priceCents: current.priceCents, stock: current.stock }] : [];
+      });
+      const designs = shown.designs.filter((d) => designOf(now, d.id) !== undefined);
+      const stillSold = shown.designs.length ? designs.length > 0 : designOf(now, '') !== undefined;
+      return variants.length && stillSold ? [{ ...shown, variants, designs }] : [];
+    });
   },
 
   async getShipping() {
@@ -74,7 +75,16 @@ const remoteApi = (base: string): ShopApi => ({
       body: JSON.stringify({ lines, country, lang }),
     });
     if (!res.ok) {
-      return { status: 'unavailable', reason: t.cart.refused(res.status) };
+      const body = (await res.json().catch(() => null)) as {product?: string;} | null;
+      const name = products.find((p) => p.id === body?.product)?.name;
+      return {
+        status: 'unavailable',
+        // 409: fewer left than the cart asks for. 410: not sold any more.
+        reason:
+        name && res.status === 409 ? t.cart.short(name) :
+        name && res.status === 410 ? t.cart.gone(name) :
+        t.cart.refused(res.status),
+      };
     }
     const { url } = (await res.json()) as { url: string };
     return { status: 'redirect', url };

@@ -12,7 +12,7 @@ interface OrderRow {
   created_at: string;
   paid_at: string | null;
   shipped_at: string | null;
-  order_items: {sku: string;quantity: number;unit_price_cents: number;}[];
+  order_items: {sku: string;design: string;design_label: string | null;quantity: number;unit_price_cents: number;}[];
 }
 
 const euros = (cents: number) => (cents / 100).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
@@ -36,7 +36,7 @@ export function OrdersSection() {
     const [{ data, error }, { data: variants }] = await Promise.all([
     supabase.
     from('orders').
-    select('id, status, email, amount_total_cents, country, shipping_cents, created_at, paid_at, shipped_at, order_items(sku, quantity, unit_price_cents)').
+    select('id, status, email, amount_total_cents, country, shipping_cents, created_at, paid_at, shipped_at, order_items(sku, design, design_label, quantity, unit_price_cents)').
     order('created_at', { ascending: false }),
     supabase.from('variants').select('sku, label, products(name)')]
     );
@@ -111,8 +111,9 @@ export function OrdersSection() {
               </p>
               <ul className="mt-3 flex flex-col gap-1 text-sm text-muted">
                 {order.order_items.map((item) =>
-            <li key={item.sku}>
+            <li key={`${item.sku}:${item.design}`}>
                     {item.quantity} × {names[item.sku] ?? item.sku}
+                    {item.design_label ? ` — ${item.design_label}` : ''}
                   </li>
             )}
               </ul>
